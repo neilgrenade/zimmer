@@ -448,7 +448,7 @@
         <!-- Playback Parameters (Top Right) -->
         <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
           <!-- Manual Root Note Lock / Selector (Custom Dark Navy Dropdown) -->
-          <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md pl-2.5 pr-1 py-1 gap-1.5 whitespace-nowrap">
+          <div id="root-lock-group" class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md pl-2.5 pr-1 py-1 gap-1.5 whitespace-nowrap">
             <span class="text-[10px] uppercase tracking-wider font-semibold text-navy-muted whitespace-nowrap">Root:</span>
             <div class="relative shrink-0" id="root-dropdown">
               <button
@@ -749,6 +749,7 @@
       let audioCtx = null;
       let masterGain = null;
       let activeTimers = [];
+      let activeVoices = [];
 
       function ensureAudioContext() {
         if (!audioCtx) {
@@ -806,6 +807,8 @@
           osc2.start(startTime);
           osc1.stop(startTime + duration + 0.22);
           osc2.stop(startTime + duration + 0.22);
+
+          activeVoices.push({ osc1, osc2, noteGain });
           return;
         }
 
@@ -854,11 +857,36 @@
         osc2.start(startTime);
         osc1.stop(startTime + duration + 0.12);
         osc2.stop(startTime + duration + 0.12);
+
+        activeVoices.push({ osc1, osc2, noteGain });
+      }
+
+      function stopAllAudio() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+
+        if (!audioCtx) {
+          activeVoices = [];
+          return;
+        }
+
+        const now = audioCtx.currentTime;
+        activeVoices.forEach(({ osc1, osc2, noteGain }) => {
+          try {
+            noteGain.gain.cancelScheduledValues(now);
+            noteGain.gain.setValueAtTime(Math.max(noteGain.gain.value, 0.0001), now);
+            noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+            osc1.stop(now + 0.03);
+            osc2.stop(now + 0.03);
+          } catch (_) {
+            // Oscillator may have already ended
+          }
+        });
+        activeVoices = [];
       }
 
       function clearScheduledVisuals() {
-        activeTimers.forEach((id) => clearTimeout(id));
-        activeTimers = [];
+        stopAllAudio();
       }
 
       function playMidiNote(midi, duration = 1.0, delaySec = 0, highlight = true) {
@@ -920,6 +948,7 @@
         rootBtn: document.getElementById('root-btn'),
         revealBtn: document.getElementById('reveal-btn'),
         rootNoteLabel: document.getElementById('root-note-label'),
+        rootLockGroup: document.getElementById('root-lock-group'),
         rootDropdown: document.getElementById('root-dropdown'),
         rootDropdownBtn: document.getElementById('root-dropdown-btn'),
         rootDropdownLabel: document.getElementById('root-dropdown-label'),
@@ -1257,18 +1286,9 @@
             notes = target.intervals.map((step) => rootMidi + step);
           }
         } else {
-          if (state.lockedRootMidi !== null) {
-            const lockedPc = state.lockedRootMidi % 12;
-            const matchedTarget = options.find((opt) => opt.pc === lockedPc);
-            if (matchedTarget) {
-              target = matchedTarget;
-            }
-            rootMidi = state.lockedRootMidi;
-            notes = [state.lockedRootMidi];
-          } else {
-            rootMidi = 60;
-            notes = [60 + target.pc];
-          }
+          // Note Pitch mode always compares against C4 without leaking the target pitch
+          rootMidi = 60;
+          notes = [60 + target.pc];
         }
 
         state.currentQuestion = { target, options, rootMidi, notes };
@@ -1313,6 +1333,7 @@
 
       function playRootNote() {
         if (!state.currentQuestion) return;
+        clearScheduledVisuals();
         playMidiNote(state.currentQuestion.rootMidi, 0.95, 0, true);
       }
 
@@ -1543,9 +1564,9 @@
 
         els.intervalDirGroup.classList.toggle('hidden', state.mode !== 'intervals');
         els.pitchModeHint.classList.toggle('hidden', isPlayback || state.mode !== 'pitch');
-
-        // Dim and disable root lock dropdown in Note Pitch mode
+        // Hide manual root lock dropdown in Note Pitch mode (always C4 reference)
         const isPitchMode = state.mode === 'pitch';
+        els.rootLockGroup.classList.toggle('hidden', isPitchMode);
         els.rootDropdownBtn.disabled = isPitchMode;
         if (isPitchMode) {
           closeAllDropdowns();
