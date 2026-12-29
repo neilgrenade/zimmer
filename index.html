@@ -355,6 +355,16 @@
 
       <!-- Tone Control -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Module Switcher: Quiz / Playback -->
+        <div class="flex items-center bg-navy-panel border border-navy-border rounded-md p-1" role="tablist" aria-label="App module">
+          <button type="button" id="module-quiz-btn" role="tab" aria-selected="true" class="whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm">
+            Quiz
+          </button>
+          <button type="button" id="module-playback-btn" role="tab" aria-selected="false" class="whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white">
+            Playback
+          </button>
+        </div>
+
         <button id="sound-toggle-btn" title="Cycle instrument tone" class="px-3.5 py-2 rounded-md bg-navy-panel border border-navy-border text-xs font-semibold text-slate-200 hover:text-white hover:border-blue-400/70 transition flex items-center gap-2 shadow-sm">
           <span class="w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
           <span id="tone-label">Guitar</span>
@@ -363,13 +373,13 @@
     </header>
 
     <!-- Live Stats Bar -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Session statistics">
+    <section id="stats-section" class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Session statistics">
       <div class="bg-navy-panel border border-navy-border rounded-lg px-4 py-3 flex items-center justify-between shadow-sm">
         <div>
           <p class="text-[10px] uppercase tracking-[0.15em] text-navy-muted font-semibold">Score</p>
           <p id="stat-score" class="text-xl font-bold font-sans tabular-nums text-white mt-0.5">0 / 0</p>
         </div>
-        <div class="w-8 h-8 rounded-md bg-navy-card border border-navy-border flex items-center justify-center text-navy-muted">
+        <div class="w-8 h-8 rounded-md bg-navy-card border border-navy-border flex items-center justify-center text-blue-300">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
       </div>
@@ -475,7 +485,7 @@
       </div>
 
       <!-- Audio Playback Controls -->
-      <div class="bg-navy-card border border-navy-border rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div id="quiz-playback-bar" class="bg-navy-card border border-navy-border rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
           <button id="play-btn" class="relative px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition shadow-md shadow-blue-950/50">
             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -506,6 +516,18 @@
         </label>
       </div>
 
+      <!-- Playback Explorer Info Bar (Shown in Playback Module) -->
+      <div id="explorer-info-bar" class="hidden bg-navy-card border border-navy-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p id="explorer-selected-title" class="text-sm font-semibold text-white">Select an item below to play &amp; visualize</p>
+          <p id="explorer-selected-notes" class="text-xs font-mono text-blue-300 mt-0.5">—</p>
+        </div>
+        <button id="explorer-replay-btn" type="button" class="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Play Again
+        </button>
+      </div>
+
       <!-- Feedback Banner -->
       <div id="feedback-banner" class="hidden rounded-lg px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
         <div class="flex items-center gap-3">
@@ -532,7 +554,7 @@
       </p>
 
       <!-- Keyboard Shortcuts Footer -->
-      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-3 border-t border-navy-border text-[11px] text-navy-muted">
+      <div id="shortcuts-footer" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-3 border-t border-navy-border text-[11px] text-navy-muted">
         <span class="flex items-center gap-1.5">
           <kbd class="px-1.5 py-0.5 rounded-md bg-navy-card border border-navy-border font-mono text-blue-200">Space</kbd>
           Play / Replay
@@ -854,6 +876,7 @@
 
       // ---------- Application State ----------
       const state = {
+        appModule: 'quiz', // 'quiz' | 'playback'
         mode: 'intervals',
         intervalDir: 'ascending',
         tone: 'guitar',
@@ -863,6 +886,7 @@
         lockedRootMidi: null, // null = Random (A3–G#4), or MIDI 57–68
         autoAdvance: false,
         currentQuestion: null,
+        selectedPlaybackId: null,
         answered: false,
         stats: {
           correct: 0,
@@ -874,6 +898,15 @@
 
       // ---------- DOM References ----------
       const els = {
+        moduleQuizBtn: document.getElementById('module-quiz-btn'),
+        modulePlaybackBtn: document.getElementById('module-playback-btn'),
+        statsSection: document.getElementById('stats-section'),
+        quizPlaybackBar: document.getElementById('quiz-playback-bar'),
+        explorerInfoBar: document.getElementById('explorer-info-bar'),
+        explorerSelectedTitle: document.getElementById('explorer-selected-title'),
+        explorerSelectedNotes: document.getElementById('explorer-selected-notes'),
+        explorerReplayBtn: document.getElementById('explorer-replay-btn'),
+        shortcutsFooter: document.getElementById('shortcuts-footer'),
         modeTabs: document.querySelectorAll('.mode-tab'),
         dirBtns: document.querySelectorAll('.dir-btn'),
         intervalDirGroup: document.getElementById('interval-direction-group'),
@@ -971,7 +1004,13 @@
             els.rootDropdownLabel.textContent = opt.label;
             populateRootMenu();
             closeAllDropdowns();
-            nextQuestionAndPlay();
+            if (state.appModule === 'playback') {
+              if (state.selectedPlaybackId) {
+                playExplorerItem(state.selectedPlaybackId);
+              }
+            } else {
+              nextQuestionAndPlay();
+            }
           });
           els.rootDropdownMenu.appendChild(item);
         });
@@ -1452,6 +1491,25 @@
       }
 
       function updateModeUI() {
+        const isPlayback = state.appModule === 'playback';
+
+        els.moduleQuizBtn.setAttribute('aria-selected', String(!isPlayback));
+        els.modulePlaybackBtn.setAttribute('aria-selected', String(isPlayback));
+        els.moduleQuizBtn.className = !isPlayback
+          ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+        els.modulePlaybackBtn.className = isPlayback
+          ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+
+        els.statsSection.classList.toggle('hidden', isPlayback);
+        els.quizPlaybackBar.classList.toggle('hidden', isPlayback);
+        els.explorerInfoBar.classList.toggle('hidden', !isPlayback);
+        els.shortcutsFooter.classList.toggle('hidden', isPlayback);
+        if (isPlayback) {
+          els.feedbackBanner.classList.add('hidden');
+        }
+
         els.modeTabs.forEach((tab) => {
           const active = tab.dataset.mode === state.mode;
           tab.className = active
@@ -1466,18 +1524,25 @@
             : 'dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
         });
 
-        const modeLabels = {
-          intervals: { badge: 'Intervals', prompt: 'Listen and identify the interval' },
-          chords: { badge: 'Chords', prompt: 'Listen and identify the chord quality' },
-          scales: { badge: 'Scales / Modes', prompt: 'Listen and identify the scale or mode' },
-          pitch: { badge: 'Note Pitch', prompt: 'Identify the single pitch (relative to C4)' },
-        };
+        const modeLabels = isPlayback
+          ? {
+              intervals: { badge: 'Intervals', prompt: 'Click any interval to hear and visualize it' },
+              chords: { badge: 'Chords', prompt: 'Click any chord quality to hear and visualize it' },
+              scales: { badge: 'Scales / Modes', prompt: 'Click any scale or mode to hear and visualize it' },
+              pitch: { badge: 'Note Pitch', prompt: 'Click any note to hear and locate it' },
+            }
+          : {
+              intervals: { badge: 'Intervals', prompt: 'Listen and identify the interval' },
+              chords: { badge: 'Chords', prompt: 'Listen and identify the chord quality' },
+              scales: { badge: 'Scales / Modes', prompt: 'Listen and identify the scale or mode' },
+              pitch: { badge: 'Note Pitch', prompt: 'Identify the single pitch (relative to C4)' },
+            };
 
         els.modeBadge.textContent = modeLabels[state.mode].badge;
         els.questionPrompt.textContent = modeLabels[state.mode].prompt;
 
         els.intervalDirGroup.classList.toggle('hidden', state.mode !== 'intervals');
-        els.pitchModeHint.classList.toggle('hidden', state.mode !== 'pitch');
+        els.pitchModeHint.classList.toggle('hidden', isPlayback || state.mode !== 'pitch');
 
         // Dim and disable root lock dropdown in Note Pitch mode
         const isPitchMode = state.mode === 'pitch';
@@ -1487,17 +1552,135 @@
         }
       }
 
+      // ---------- Playback Explorer Module ----------
+      function getPlaybackRootMidi() {
+        return state.lockedRootMidi !== null ? state.lockedRootMidi : 60;
+      }
+
+      function renderExplorerMode() {
+        clearScheduledVisuals();
+        clearInstrumentHighlights();
+        state.selectedPlaybackId = null;
+
+        const options = getOptionsForCurrentMode();
+        els.explorerSelectedTitle.textContent = 'Select an item below to play & visualize';
+        els.explorerSelectedNotes.textContent = state.mode === 'pitch' ? 'Octave 4 (C4–B4)' : `Root: ${midiToNoteName(getPlaybackRootMidi())}`;
+        els.explorerReplayBtn.disabled = true;
+
+        els.answersGrid.innerHTML = '';
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.id = opt.id;
+          btn.className =
+            'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-blue-950/70 hover:border-blue-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
+          btn.textContent = opt.name;
+          btn.addEventListener('click', () => playExplorerItem(opt.id));
+          els.answersGrid.appendChild(btn);
+        });
+      }
+
+      function playExplorerItem(id) {
+        const options = getOptionsForCurrentMode();
+        const opt = options.find((o) => o.id === id);
+        if (!opt) return;
+
+        state.selectedPlaybackId = id;
+        const rootMidi = getPlaybackRootMidi();
+        let notes = [];
+
+        if (state.mode === 'intervals') {
+          notes = [rootMidi, rootMidi + opt.semitones];
+        } else if (state.mode === 'chords' || state.mode === 'scales') {
+          notes = opt.intervals.map((step) => rootMidi + step);
+        } else {
+          notes = [60 + opt.pc];
+        }
+
+        // Update active button styling
+        els.answersGrid.querySelectorAll('.explorer-btn').forEach((btn) => {
+          const active = btn.dataset.id === id;
+          btn.className = active
+            ? 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-blue-600/25 border border-blue-400 text-blue-100 font-bold text-xs sm:text-sm text-center transition-all'
+            : 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-blue-950/70 hover:border-blue-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
+        });
+
+        // Highlight on fretboard and piano
+        clearScheduledVisuals();
+        clearInstrumentHighlights();
+        notes.forEach((midi, idx) => {
+          const cls =
+            state.mode === 'pitch'
+              ? 'is-correct-pitch'
+              : idx === 0
+              ? 'is-root'
+              : 'is-highlighted';
+          const pKey = pianoKeysByMidi.get(midi);
+          if (pKey) pKey.classList.add(cls);
+          const fCells = fretCellsByMidi.get(midi);
+          if (fCells) fCells.forEach((c) => c.classList.add(cls));
+        });
+
+        els.explorerSelectedTitle.textContent =
+          state.mode === 'pitch' ? opt.name : `${midiToNoteName(rootMidi)} ${opt.name}`;
+        els.explorerSelectedNotes.textContent = `Notes: ${notes.map(midiToNoteName).join(' – ')}`;
+        els.explorerReplayBtn.disabled = false;
+
+        // Play audio
+        if (state.mode === 'intervals') {
+          const [n1, n2] = notes;
+          if (state.intervalDir === 'ascending') {
+            playMidiNote(n1, 0.9, 0, true);
+            playMidiNote(n2, 1.05, 0.65, true);
+          } else if (state.intervalDir === 'descending') {
+            playMidiNote(n2, 0.9, 0, true);
+            playMidiNote(n1, 1.05, 0.65, true);
+          } else {
+            playMidiNote(n1, 1.45, 0, true);
+            playMidiNote(n2, 1.45, 0, true);
+          }
+        } else if (state.mode === 'chords') {
+          notes.forEach((m, idx) => playMidiNote(m, 1.65, idx * 0.045, true));
+        } else if (state.mode === 'scales') {
+          notes.forEach((m, idx) => playMidiNote(m, 0.6, idx * 0.34, true));
+        } else {
+          playMidiNote(notes[0], 1.25, 0, true);
+        }
+      }
+
       function nextQuestionAndPlay() {
         generateQuestion();
         playCurrentQuestion();
       }
 
       // ---------- Event Listeners ----------
+      els.moduleQuizBtn.addEventListener('click', () => {
+        if (state.appModule === 'quiz') return;
+        state.appModule = 'quiz';
+        updateModeUI();
+        generateQuestion();
+      });
+
+      els.modulePlaybackBtn.addEventListener('click', () => {
+        if (state.appModule === 'playback') return;
+        state.appModule = 'playback';
+        updateModeUI();
+        renderExplorerMode();
+      });
+
+      els.explorerReplayBtn.addEventListener('click', () => {
+        if (state.selectedPlaybackId) playExplorerItem(state.selectedPlaybackId);
+      });
+
       els.modeTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
           state.mode = tab.dataset.mode;
           updateModeUI();
-          generateQuestion();
+          if (state.appModule === 'playback') {
+            renderExplorerMode();
+          } else {
+            generateQuestion();
+          }
         });
       });
 
@@ -1505,7 +1688,11 @@
         btn.addEventListener('click', () => {
           state.intervalDir = btn.dataset.dir;
           updateModeUI();
-          if (state.currentQuestion) playCurrentQuestion();
+          if (state.appModule === 'playback') {
+            if (state.selectedPlaybackId) playExplorerItem(state.selectedPlaybackId);
+          } else if (state.currentQuestion) {
+            playCurrentQuestion();
+          }
         });
       });
 
@@ -1597,11 +1784,17 @@
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
         if (e.code === 'Space') {
           e.preventDefault();
-          playCurrentQuestion();
+          if (state.appModule === 'playback') {
+            if (state.selectedPlaybackId) playExplorerItem(state.selectedPlaybackId);
+          } else {
+            playCurrentQuestion();
+          }
         } else if (e.key === 'r' || e.key === 'R') {
-          e.preventDefault();
-          playRootNote();
-        } else if (e.key === 'Enter' && state.answered) {
+          if (state.appModule === 'quiz') {
+            e.preventDefault();
+            playRootNote();
+          }
+        } else if (e.key === 'Enter' && state.appModule === 'quiz' && state.answered) {
           e.preventDefault();
           nextQuestionAndPlay();
         }
