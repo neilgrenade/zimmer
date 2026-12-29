@@ -165,7 +165,7 @@
     /* ---- Guitar Fretboard Styles (Navy Theme) ---- */
     .fretboard-grid {
       display: grid;
-      grid-template-columns: 48px repeat(12, minmax(46px, 1fr));
+      grid-template-columns: 52px repeat(12, minmax(46px, 1fr));
       user-select: none;
       touch-action: manipulation;
     }
@@ -223,6 +223,9 @@
     }
     .fret-cell.nut-col .fret-marker {
       color: #93c5fd;
+      min-width: 30px;
+      padding: 0 4px;
+      white-space: nowrap;
     }
     .fret-cell.is-playing .fret-marker {
       background: #3b82f6 !important;
@@ -300,15 +303,12 @@
 
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-[0.18em] uppercase text-white leading-tight">Zimmer</h1>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">Ear Training</p>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">Ear Training System</p>
         </div>
       </div>
 
       <!-- Tone Control -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <span class="px-2.5 py-1.5 rounded-md bg-navy-panel border border-navy-border text-[11px] uppercase tracking-[0.14em] font-semibold text-blue-300">
-          Full Chromatic Pool
-        </span>
         <button id="sound-toggle-btn" title="Cycle instrument tone" class="px-3.5 py-2 rounded-md bg-navy-panel border border-navy-border text-xs font-semibold text-slate-200 hover:text-white hover:border-blue-400/70 transition flex items-center gap-2 shadow-sm">
           <span class="w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
           <span id="tone-label">Guitar</span>
@@ -383,7 +383,6 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="mode-badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.14em] bg-blue-500/15 text-blue-300 border border-blue-400/30">Intervals</span>
-            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-navy-card text-navy-muted border border-navy-border">Advanced Pool</span>
           </div>
           <h2 id="question-prompt" class="text-lg sm:text-xl font-semibold text-white mt-2 tracking-tight">
             Listen and identify the interval
@@ -475,38 +474,38 @@
     <!-- Visual Instrument Section (Fretboard / Piano Toggle + Guitar String/Tuning Controls) -->
     <section class="bg-navy-panel border border-navy-border rounded-lg p-4 sm:p-5 shadow-xl">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
           <!-- Instrument View Switcher -->
-          <div class="flex items-center bg-navy-card border border-navy-border rounded-md p-1" role="tablist" aria-label="Instrument view">
-            <button id="view-fretboard-btn" role="tab" aria-selected="true" class="view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+          <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1" role="tablist" aria-label="Instrument view">
+            <button id="view-fretboard-btn" role="tab" aria-selected="true" class="view-toggle-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
               Fretboard
             </button>
-            <button id="view-piano-btn" role="tab" aria-selected="false" class="view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+            <button id="view-piano-btn" role="tab" aria-selected="false" class="view-toggle-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
               Piano
             </button>
           </div>
 
           <!-- Guitar-Specific Controls: 6-String / 7-String + Tuning Selector -->
-          <div id="guitar-controls" class="flex flex-wrap items-center gap-2.5">
-            <div class="flex items-center bg-navy-card border border-navy-border rounded-md p-1" role="group" aria-label="Guitar string count">
-              <button id="str-6-btn" type="button" class="str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">6-String</button>
-              <button id="str-7-btn" type="button" class="str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">7-String</button>
+          <div id="guitar-controls" class="flex flex-nowrap items-center shrink-0 gap-2">
+            <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1" role="group" aria-label="Guitar string count">
+              <button id="str-6-btn" type="button" class="str-count-btn whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition">6-String</button>
+              <button id="str-7-btn" type="button" class="str-count-btn whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition">7-String</button>
             </div>
 
-            <div class="relative">
-              <select id="tuning-select" aria-label="Guitar tuning" class="appearance-none bg-navy-card border border-navy-border hover:border-blue-400/60 focus:border-blue-400 focus:outline-none rounded-md pl-3 pr-8 py-1.5 text-xs font-medium text-blue-100 transition cursor-pointer">
+            <div class="relative shrink-0">
+              <select id="tuning-select" aria-label="Guitar tuning" class="appearance-none whitespace-nowrap bg-navy-card border border-navy-border hover:border-blue-400/60 focus:border-blue-400 focus:outline-none rounded-md pl-2.5 pr-7 py-1.5 text-xs font-medium text-blue-100 transition cursor-pointer max-w-[240px] sm:max-w-[270px] truncate">
                 <!-- Populated dynamically based on 6-string / 7-string -->
               </select>
-              <svg class="w-3.5 h-3.5 text-navy-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg class="w-3.5 h-3.5 text-navy-muted pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center justify-between lg:justify-end gap-4 text-[11px] text-navy-muted">
-          <span id="instrument-subtitle" class="hidden sm:inline font-mono text-[10px] text-blue-200/80">E A D G B E · Frets 0–12</span>
-          <div class="flex items-center gap-3.5">
+        <div class="flex items-center justify-between lg:justify-end gap-3 shrink-0 text-[11px] text-navy-muted whitespace-nowrap">
+          <span id="instrument-subtitle" class="hidden sm:inline font-mono text-[10px] text-blue-200/80 whitespace-nowrap">E A D G B E · Frets 0–12</span>
+          <div class="flex items-center gap-3 shrink-0">
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-100 border border-blue-500"></span>Root</span>
             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Note / Shape</span>
           </div>
@@ -563,6 +562,7 @@
         7: [
           { id: 'std7', name: 'Standard (B E A D G B E)', notes: ['B', 'E', 'A', 'D', 'G', 'B', 'E'], midis: [35, 40, 45, 50, 55, 59, 64] },
           { id: 'dropa', name: 'Drop A (A E A D G B E)', notes: ['A', 'E', 'A', 'D', 'G', 'B', 'E'], midis: [33, 40, 45, 50, 55, 59, 64] },
+          { id: 'dropab', name: 'Drop A Flat (Ab Eb Ab Db Gb Bb Eb)', notes: ['Ab', 'Eb', 'Ab', 'Db', 'Gb', 'Bb', 'Eb'], midis: [32, 39, 44, 49, 54, 58, 63] },
           { id: 'astd7', name: 'A Standard (A D G C F A D)', notes: ['A', 'D', 'G', 'C', 'F', 'A', 'D'], midis: [33, 38, 43, 48, 53, 57, 62] },
           { id: 'bbstd7', name: 'Bb Standard (Bb Eb Ab Db Gb Bb Eb)', notes: ['Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Bb', 'Eb'], midis: [34, 39, 44, 49, 54, 58, 63] },
         ],
@@ -1037,7 +1037,8 @@
         let notes = [];
 
         if (state.mode === 'intervals' || state.mode === 'chords' || state.mode === 'scales') {
-          rootMidi = 60 + Math.floor(Math.random() * 5); // C4–E4
+          // Full 12-note chromatic root pool: A4 (MIDI 69) through G#5 (MIDI 80)
+          rootMidi = 69 + Math.floor(Math.random() * 12);
           if (state.mode === 'intervals') {
             notes = [rootMidi, rootMidi + target.semitones];
           } else {
