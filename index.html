@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zimmer — Ear Training for Guitar &amp; Piano</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              bg: '#060b16',
+              panel: '#0d1629',
+              card: '#111d36',
+              border: '#1e3156',
+              muted: '#8aa0c4',
+              accent: '#3b82f6',
+              accentLight: '#60a5fa',
+              ice: '#93c5fd',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #060b16;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(59, 130, 246, 0.14), transparent 48%),
+        radial-gradient(circle at 85% 90%, rgba(30, 58, 138, 0.12), transparent 45%);
+      color: #e8eef8;
+      min-height: 100vh;
+    }
+
+    /* Hide scrollbar cleanly on small horizontal strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.1); opacity: 0; }
+    }
+    .play-pulse::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(147, 197, 253, 0.85);
+      animation: pulse-ring 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* ---- Piano Styles (Navy Theme, Balanced Corners) ---- */
+    .piano-keys {
+      position: relative;
+      display: flex;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .white-key {
+      flex: 1;
+      height: 148px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 92%, #94a3b8 100%);
+      border: 1px solid #334155;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.06s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      color: #1e293b;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .white-key:hover {
+      background: linear-gradient(180deg, #f8fafc 0%, #dbeafe 100%);
+    }
+    .white-key:active,
+    .white-key.is-playing {
+      background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%) !important;
+      color: #060b16;
+      transform: translateY(1px);
+    }
+    .white-key.is-root {
+      background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%) !important;
+      box-shadow: inset 0 -5px 0 #2563eb;
+      color: #060b16;
+    }
+    .white-key.is-highlighted {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%) !important;
+      color: #ffffff;
+    }
+    .white-key.is-correct-pitch {
+      background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%) !important;
+      color: #060b16;
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      height: 92px;
+      background: linear-gradient(180deg, #1e3156 0%, #0d1629 70%, #060b16 100%);
+      border: 1px solid #060b16;
+      border-top: none;
+      border-radius: 0 0 5px 5px;
+      z-index: 2;
+      cursor: pointer;
+      transform: translateX(-50%);
+      transition: background 0.1s ease, transform 0.06s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      color: #8aa0c4;
+      font-size: 0.58rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.72);
+    }
+    .black-key:hover {
+      background: linear-gradient(180deg, #274070 0%, #111d36 85%, #060b16 100%);
+    }
+    .black-key:active,
+    .black-key.is-playing {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%) !important;
+      color: #ffffff;
+      transform: translateX(-50%) translateY(1px);
+    }
+    .black-key.is-root {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+      color: #ffffff;
+      box-shadow: inset 0 -3px 0 #e0f2fe;
+    }
+    .black-key.is-highlighted {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%) !important;
+      color: #ffffff;
+    }
+    .black-key.is-correct-pitch {
+      background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%) !important;
+      color: #ffffff;
+    }
+
+    /* ---- Guitar Fretboard Styles (Navy Theme) ---- */
+    .fretboard-grid {
+      display: grid;
+      grid-template-columns: 48px repeat(12, minmax(46px, 1fr));
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .fret-cell {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-right: 2px solid #1e3156;
+      background-color: #0b1324;
+      transition: background-color 0.1s ease;
+    }
+    .fret-cell:hover {
+      background-color: #13213e;
+    }
+    .fret-cell.nut-col {
+      background-color: #080e1c;
+      border-right: 4px solid #60a5fa;
+    }
+    /* String line drawn horizontally through each cell */
+    .fret-cell::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      height: var(--string-thickness, 1.5px);
+      background: linear-gradient(90deg, #4b658f, #93a8cb, #4b658f);
+      opacity: 0.72;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .fret-marker {
+      position: relative;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #6b84ad;
+      background: transparent;
+      transition: all 0.1s ease;
+    }
+    .fret-cell:hover .fret-marker {
+      color: #f0f9ff;
+      background: rgba(96, 165, 250, 0.16);
+    }
+    .fret-cell.nut-col .fret-marker {
+      color: #93c5fd;
+    }
+    .fret-cell.is-playing .fret-marker {
+      background: #3b82f6 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.7);
+      transform: scale(1.08);
+    }
+    .fret-cell.is-root .fret-marker {
+      background: #e0f2fe !important;
+      color: #060b16 !important;
+      border: 1px solid #3b82f6;
+      box-shadow: 0 0 10px rgba(147, 197, 253, 0.45);
+    }
+    .fret-cell.is-highlighted .fret-marker {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.55);
+    }
+    .fret-cell.is-correct-pitch .fret-marker {
+      background: #3b82f6 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.65);
+    }
+
+    @media (max-width: 640px) {
+      .white-key {
+        height: 118px;
+        font-size: 0.6rem;
+        padding-bottom: 6px;
+      }
+      .black-key {
+        height: 74px;
+        font-size: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blue-500/30 selection:text-blue-100">
+
+  <!-- Main App Container -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 flex flex-col gap-5">
+
+    <!-- Header & Brand -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-navy-border pb-4">
+      <div class="flex items-center gap-3.5">
+        <!-- Bespoke 48x48 Stylized Vector SVG Logo for Zimmer -->
+        <svg class="w-12 h-12 shrink-0 drop-shadow-[0_0_12px_rgba(59,130,246,0.35)]" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Zimmer Logo">
+          <defs>
+            <linearGradient id="zimmerGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#93c5fd" />
+              <stop offset="52%" stop-color="#3b82f6" />
+              <stop offset="100%" stop-color="#1d4ed8" />
+            </linearGradient>
+            <linearGradient id="zimmerBg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#111d36" />
+              <stop offset="100%" stop-color="#060b16" />
+            </linearGradient>
+            <linearGradient id="zimmerStreak" x1="8" y1="38" x2="40" y2="10" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1" />
+              <stop offset="50%" stop-color="#93c5fd" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.15" />
+            </linearGradient>
+          </defs>
+          <!-- Sleek outer frame -->
+          <rect x="1.5" y="1.5" width="45" height="45" rx="9" fill="url(#zimmerBg)" stroke="#1e3156" stroke-width="1.5" />
+          <!-- Upper angular Z bar -->
+          <path d="M11 12.5H37.5L32.5 18.5H11V12.5Z" fill="url(#zimmerGrad)" />
+          <!-- Diagonal blade stroke -->
+          <path d="M37.5 12.5L17.5 35.5H10.5L30.5 12.5H37.5Z" fill="url(#zimmerGrad)" />
+          <!-- Lower angular Z bar -->
+          <path d="M10.5 35.5L15.5 29.5H37.5V35.5H10.5Z" fill="url(#zimmerGrad)" />
+          <!-- Subtle glowing diagonal accent line -->
+          <line x1="9" y1="38" x2="39" y2="10" stroke="url(#zimmerStreak)" stroke-width="1.25" stroke-linecap="round" />
+        </svg>
+
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-[0.18em] uppercase text-white leading-tight">Zimmer</h1>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">Ear Training</p>
+        </div>
+      </div>
+
+      <!-- Tone Control -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <span class="px-2.5 py-1.5 rounded-md bg-navy-panel border border-navy-border text-[11px] uppercase tracking-[0.14em] font-semibold text-blue-300">
+          Full Chromatic Pool
+        </span>
+        <button id="sound-toggle-btn" title="Cycle instrument tone" class="px-3.5 py-2 rounded-md bg-navy-panel border border-navy-border text-xs font-semibold text-slate-200 hover:text-white hover:border-blue-400/70 transition flex items-center gap-2 shadow-sm">
+          <span class="w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
+          <span id="tone-label">Guitar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Stats Bar -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="Session statistics">
+      <div class="bg-navy-panel border border-navy-border rounded-lg px-4 py-3 flex items-center justify-between shadow-sm">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.15em] text-navy-muted font-semibold">Score</p>
+          <p id="stat-score" class="text-xl font-bold font-sans tabular-nums text-white mt-0.5">0 / 0</p>
+        </div>
+        <div class="w-8 h-8 rounded-md bg-navy-card border border-navy-border flex items-center justify-center text-navy-muted">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-navy-panel border border-navy-border rounded-lg px-4 py-3 flex items-center justify-between shadow-sm">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.15em] text-navy-muted font-semibold">Accuracy</p>
+          <p id="stat-accuracy" class="text-xl font-bold font-sans tabular-nums text-blue-400 mt-0.5">0%</p>
+        </div>
+        <div class="w-8 h-8 rounded-md bg-navy-card border border-navy-border flex items-center justify-center text-blue-400">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-navy-panel border border-navy-border rounded-lg px-4 py-3 flex items-center justify-between shadow-sm">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.15em] text-navy-muted font-semibold">Streak</p>
+          <p id="stat-streak" class="text-xl font-bold font-sans tabular-nums text-blue-100 mt-0.5">0</p>
+        </div>
+        <div class="w-8 h-8 rounded-md bg-navy-card border border-navy-border flex items-center justify-center text-blue-300">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+        </div>
+      </div>
+
+      <div class="bg-navy-panel border border-navy-border rounded-lg px-4 py-3 flex items-center justify-between shadow-sm">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.15em] text-navy-muted font-semibold">Best Streak</p>
+          <p id="stat-best" class="text-xl font-bold font-sans tabular-nums text-slate-200 mt-0.5">0</p>
+        </div>
+        <button id="reset-stats-btn" title="Reset statistics" class="w-8 h-8 rounded-md bg-navy-card hover:bg-blue-950 border border-navy-border text-navy-muted hover:text-white flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Training Mode Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Training modes">
+      <button data-mode="intervals" class="mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border">
+        Intervals
+      </button>
+      <button data-mode="chords" class="mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border">
+        Chords
+      </button>
+      <button data-mode="scales" class="mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border">
+        Scales / Modes
+      </button>
+      <button data-mode="pitch" class="mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border">
+        Note Pitch
+      </button>
+    </nav>
+
+    <!-- Main Quiz Card -->
+    <main class="bg-navy-panel border border-navy-border rounded-lg p-5 sm:p-6 shadow-2xl shadow-black/50 flex flex-col gap-5">
+
+      <!-- Mode Options & Prompt Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="mode-badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.14em] bg-blue-500/15 text-blue-300 border border-blue-400/30">Intervals</span>
+            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-navy-card text-navy-muted border border-navy-border">Advanced Pool</span>
+          </div>
+          <h2 id="question-prompt" class="text-lg sm:text-xl font-semibold text-white mt-2 tracking-tight">
+            Listen and identify the interval
+          </h2>
+        </div>
+
+        <!-- Interval Direction Control -->
+        <div id="interval-direction-group" class="flex items-center bg-navy-card border border-navy-border rounded-md p-1 self-start sm:self-center">
+          <button data-dir="ascending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Ascending</button>
+          <button data-dir="descending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Descending</button>
+          <button data-dir="harmonic" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Harmonic</button>
+        </div>
+      </div>
+
+      <!-- Audio Playback Controls -->
+      <div class="bg-navy-card border border-navy-border rounded-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+          <button id="play-btn" class="relative px-5 py-2.5 rounded-md bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center gap-2 transition shadow-md shadow-blue-950/50">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span id="play-btn-text">Play Sound</span>
+          </button>
+
+          <button id="replay-btn" class="px-4 py-2.5 rounded-md bg-navy-panel hover:bg-blue-950/80 border border-navy-border text-slate-200 font-medium text-xs uppercase tracking-wider flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/></svg>
+            Replay
+          </button>
+
+          <button id="root-btn" class="px-4 py-2.5 rounded-md bg-navy-panel hover:bg-blue-950/80 border border-navy-border text-blue-300 font-medium text-xs uppercase tracking-wider flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            Root (<span id="root-note-label" class="font-mono">C4</span>)
+          </button>
+
+          <button id="reveal-btn" class="px-4 py-2.5 rounded-md bg-navy-panel hover:bg-blue-950/80 border border-navy-border text-navy-muted hover:text-blue-200 font-medium text-xs uppercase tracking-wider flex items-center gap-2 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            Reveal
+          </button>
+        </div>
+
+        <!-- Auto-advance Toggle -->
+        <label class="flex items-center gap-2.5 cursor-pointer select-none text-xs font-medium text-navy-muted hover:text-slate-200 transition">
+          <input type="checkbox" id="auto-advance-toggle" class="sr-only peer" />
+          <div class="w-9 h-5 bg-navy-panel border border-navy-border rounded-md peer peer-checked:after:translate-x-4 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-blue-200 after:rounded-sm after:h-3 after:w-3 after:transition-all relative peer-checked:bg-blue-600 peer-checked:border-blue-500"></div>
+          Auto-advance
+        </label>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-banner" class="hidden rounded-lg px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+        <div class="flex items-center gap-3">
+          <div id="feedback-icon" class="w-7 h-7 rounded-md flex items-center justify-center shrink-0"></div>
+          <div>
+            <p id="feedback-title" class="font-semibold text-sm"></p>
+            <p id="feedback-detail" class="text-xs opacity-90 mt-0.5 font-mono"></p>
+          </div>
+        </div>
+        <button id="next-btn" class="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 border border-blue-400/50 text-white font-semibold text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5 shrink-0">
+          Next Question
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+
+      <!-- Answer Buttons Grid -->
+      <div id="answers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Pitch Mode Helper Note -->
+      <p id="pitch-mode-hint" class="hidden text-center text-xs text-navy-muted">
+        Answer by clicking a button above <strong class="text-blue-200">or</strong> directly on the fretboard / piano below.
+      </p>
+
+      <!-- Keyboard Shortcuts Footer -->
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-3 border-t border-navy-border text-[11px] text-navy-muted">
+        <span class="flex items-center gap-1.5">
+          <kbd class="px-1.5 py-0.5 rounded-md bg-navy-card border border-navy-border font-mono text-blue-200">Space</kbd>
+          Play / Replay
+        </span>
+        <span class="flex items-center gap-1.5">
+          <kbd class="px-1.5 py-0.5 rounded-md bg-navy-card border border-navy-border font-mono text-blue-200">R</kbd>
+          Play Root
+        </span>
+        <span class="flex items-center gap-1.5">
+          <kbd class="px-1.5 py-0.5 rounded-md bg-navy-card border border-navy-border font-mono text-blue-200">Enter</kbd>
+          Next Question
+        </span>
+      </div>
+    </main>
+
+    <!-- Visual Instrument Section (Fretboard / Piano Toggle + Guitar String/Tuning Controls) -->
+    <section class="bg-navy-panel border border-navy-border rounded-lg p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Instrument View Switcher -->
+          <div class="flex items-center bg-navy-card border border-navy-border rounded-md p-1" role="tablist" aria-label="Instrument view">
+            <button id="view-fretboard-btn" role="tab" aria-selected="true" class="view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+              Fretboard
+            </button>
+            <button id="view-piano-btn" role="tab" aria-selected="false" class="view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+              Piano
+            </button>
+          </div>
+
+          <!-- Guitar-Specific Controls: 6-String / 7-String + Tuning Selector -->
+          <div id="guitar-controls" class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center bg-navy-card border border-navy-border rounded-md p-1" role="group" aria-label="Guitar string count">
+              <button id="str-6-btn" type="button" class="str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">6-String</button>
+              <button id="str-7-btn" type="button" class="str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition">7-String</button>
+            </div>
+
+            <div class="relative">
+              <select id="tuning-select" aria-label="Guitar tuning" class="appearance-none bg-navy-card border border-navy-border hover:border-blue-400/60 focus:border-blue-400 focus:outline-none rounded-md pl-3 pr-8 py-1.5 text-xs font-medium text-blue-100 transition cursor-pointer">
+                <!-- Populated dynamically based on 6-string / 7-string -->
+              </select>
+              <svg class="w-3.5 h-3.5 text-navy-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-4 text-[11px] text-navy-muted">
+          <span id="instrument-subtitle" class="hidden sm:inline font-mono text-[10px] text-blue-200/80">E A D G B E · Frets 0–12</span>
+          <div class="flex items-center gap-3.5">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-sky-100 border border-blue-500"></span>Root</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Note / Shape</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guitar Fretboard View (Default Active) -->
+      <div id="fretboard-wrapper" class="overflow-x-auto no-scrollbar rounded-md border border-navy-border bg-[#080e1c]">
+        <div class="min-w-[680px]">
+          <div id="fretboard-container" class="fretboard-grid">
+            <!-- Generated dynamically -->
+          </div>
+          <!-- Fret Numbers & Inlay Markers -->
+          <div id="fret-numbers-row" class="fretboard-grid bg-[#060b16] border-t border-navy-border text-[10px] font-mono text-navy-muted">
+            <!-- Generated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Piano View (Hidden by default) -->
+      <div id="piano-wrapper" class="hidden overflow-x-auto no-scrollbar rounded-md">
+        <div class="min-w-[500px] sm:min-w-0">
+          <div id="piano-container" class="piano-keys rounded-b-md overflow-hidden shadow-inner border-t-4 border-[#060b16]">
+            <!-- Generated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /**
+     * Zimmer — Ear Training Studio for Guitar & Piano
+     * Single-file Web Audio API synthesizer with zero external audio dependencies.
+     */
+    (function () {
+      'use strict';
+
+      // ---------- Musical Constants ----------
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const INLAY_FRETS = [3, 5, 7, 9, 12];
+
+      // Guitar Tuning Definitions (ordered low-to-high; displayed top-to-bottom reversed)
+      const TUNINGS = {
+        6: [
+          { id: 'std6', name: 'Standard (E A D G B E)', notes: ['E', 'A', 'D', 'G', 'B', 'E'], midis: [40, 45, 50, 55, 59, 64] },
+          { id: 'dropd', name: 'Drop D (D A D G B E)', notes: ['D', 'A', 'D', 'G', 'B', 'E'], midis: [38, 45, 50, 55, 59, 64] },
+          { id: 'eb6', name: 'Eb Standard (Eb Ab Db Gb Bb Eb)', notes: ['Eb', 'Ab', 'Db', 'Gb', 'Bb', 'Eb'], midis: [39, 44, 49, 54, 58, 63] },
+          { id: 'dstd6', name: 'D Standard (D G C F A D)', notes: ['D', 'G', 'C', 'F', 'A', 'D'], midis: [38, 43, 48, 53, 57, 62] },
+          { id: 'dadgad', name: 'DADGAD (D A D G A D)', notes: ['D', 'A', 'D', 'G', 'A', 'D'], midis: [38, 45, 50, 55, 57, 62] },
+          { id: 'openg', name: 'Open G (D G D G B D)', notes: ['D', 'G', 'D', 'G', 'B', 'D'], midis: [38, 43, 50, 55, 59, 62] },
+        ],
+        7: [
+          { id: 'std7', name: 'Standard (B E A D G B E)', notes: ['B', 'E', 'A', 'D', 'G', 'B', 'E'], midis: [35, 40, 45, 50, 55, 59, 64] },
+          { id: 'dropa', name: 'Drop A (A E A D G B E)', notes: ['A', 'E', 'A', 'D', 'G', 'B', 'E'], midis: [33, 40, 45, 50, 55, 59, 64] },
+          { id: 'astd7', name: 'A Standard (A D G C F A D)', notes: ['A', 'D', 'G', 'C', 'F', 'A', 'D'], midis: [33, 38, 43, 48, 53, 57, 62] },
+          { id: 'bbstd7', name: 'Bb Standard (Bb Eb Ab Db Gb Bb Eb)', notes: ['Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Bb', 'Eb'], midis: [34, 39, 44, 49, 54, 58, 63] },
+        ],
+      };
+
+      const STRING_THICKNESSES_6 = ['1px', '1.25px', '1.5px', '1.9px', '2.3px', '2.8px'];
+      const STRING_THICKNESSES_7 = ['1px', '1.2px', '1.45px', '1.8px', '2.2px', '2.6px', '3.1px'];
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function midiToNoteName(midi) {
+        return `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`;
+      }
+
+      function midiToPitchClass(midi) {
+        return NOTE_NAMES[midi % 12];
+      }
+
+      // Full Advanced Pools for All 4 Modes
+      const INTERVALS = [
+        { id: 'm2', name: 'Minor 2nd', semitones: 1 },
+        { id: 'M2', name: 'Major 2nd', semitones: 2 },
+        { id: 'm3', name: 'Minor 3rd', semitones: 3 },
+        { id: 'M3', name: 'Major 3rd', semitones: 4 },
+        { id: 'P4', name: 'Perfect 4th', semitones: 5 },
+        { id: 'TT', name: 'Tritone', semitones: 6 },
+        { id: 'P5', name: 'Perfect 5th', semitones: 7 },
+        { id: 'm6', name: 'Minor 6th', semitones: 8 },
+        { id: 'M6', name: 'Major 6th', semitones: 9 },
+        { id: 'm7', name: 'Minor 7th', semitones: 10 },
+        { id: 'M7', name: 'Major 7th', semitones: 11 },
+        { id: 'P8', name: 'Octave', semitones: 12 },
+      ];
+
+      const CHORDS = [
+        { id: 'maj', name: 'Major', intervals: [0, 4, 7] },
+        { id: 'min', name: 'Minor', intervals: [0, 3, 7] },
+        { id: 'dim', name: 'Diminished', intervals: [0, 3, 6] },
+        { id: 'aug', name: 'Augmented', intervals: [0, 4, 8] },
+        { id: 'sus2', name: 'Sus2', intervals: [0, 2, 7] },
+        { id: 'sus4', name: 'Sus4', intervals: [0, 5, 7] },
+        { id: 'maj7', name: 'Major 7th', intervals: [0, 4, 7, 11] },
+        { id: 'min7', name: 'Minor 7th', intervals: [0, 3, 7, 10] },
+        { id: 'dom7', name: 'Dominant 7th', intervals: [0, 4, 7, 10] },
+        { id: 'dim7', name: 'Diminished 7th', intervals: [0, 3, 6, 9] },
+        { id: 'm7b5', name: 'Min7b5', intervals: [0, 3, 6, 10] },
+      ];
+
+      const SCALES = [
+        { id: 'major', name: 'Major (Ionian)', intervals: [0, 2, 4, 5, 7, 9, 11, 12] },
+        { id: 'nat_minor', name: 'Natural Minor (Aeolian)', intervals: [0, 2, 3, 5, 7, 8, 10, 12] },
+        { id: 'harm_minor', name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11, 12] },
+        { id: 'mel_minor', name: 'Melodic Minor', intervals: [0, 2, 3, 5, 7, 9, 11, 12] },
+        { id: 'dorian', name: 'Dorian', intervals: [0, 2, 3, 5, 7, 9, 10, 12] },
+        { id: 'phrygian', name: 'Phrygian', intervals: [0, 1, 3, 5, 7, 8, 10, 12] },
+        { id: 'lydian', name: 'Lydian', intervals: [0, 2, 4, 6, 7, 9, 11, 12] },
+        { id: 'mixolydian', name: 'Mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10, 12] },
+        { id: 'locrian', name: 'Locrian', intervals: [0, 1, 3, 5, 6, 8, 10, 12] },
+        { id: 'pent_maj', name: 'Pentatonic Major', intervals: [0, 2, 4, 7, 9, 12] },
+        { id: 'pent_min', name: 'Pentatonic Minor', intervals: [0, 3, 5, 7, 10, 12] },
+        { id: 'blues', name: 'Blues', intervals: [0, 3, 5, 6, 7, 10, 12] },
+      ];
+
+      const PITCH_CLASSES_ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+      // ---------- Web Audio API Synthesizer ----------
+      let audioCtx = null;
+      let masterGain = null;
+      let activeTimers = [];
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.72;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      /**
+       * Synthesize note using Web Audio API.
+       * Supports: 'guitar' (clean plucked acoustic/electric), 'epiano', 'piano'.
+       */
+      function playNoteFreq(freq, startTime, duration = 1.1, velocity = 0.48, tone = state.tone) {
+        ensureAudioContext();
+
+        const noteGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        if (tone === 'guitar') {
+          filter.type = 'lowpass';
+          filter.Q.value = 1.4;
+          filter.frequency.setValueAtTime(Math.min(freq * 9, 4800), startTime);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.8, 380), startTime + Math.min(duration, 0.9));
+
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const osc2Gain = audioCtx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(freq, startTime);
+
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq, startTime);
+          osc2.detune.setValueAtTime(3.5, startTime);
+          osc2Gain.gain.setValueAtTime(0.42, startTime);
+
+          noteGain.gain.setValueAtTime(0.0001, startTime);
+          noteGain.gain.linearRampToValueAtTime(velocity, startTime + 0.006);
+          noteGain.gain.exponentialRampToValueAtTime(velocity * 0.28, startTime + 0.14);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.18);
+
+          osc1.connect(filter);
+          osc2.connect(osc2Gain);
+          osc2Gain.connect(filter);
+          filter.connect(noteGain);
+          noteGain.connect(masterGain);
+
+          osc1.start(startTime);
+          osc2.start(startTime);
+          osc1.stop(startTime + duration + 0.22);
+          osc2.stop(startTime + duration + 0.22);
+          return;
+        }
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(tone === 'epiano' ? 2400 : 3200, startTime);
+        filter.frequency.exponentialRampToValueAtTime(650, startTime + duration);
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const osc2Gain = audioCtx.createGain();
+
+        if (tone === 'epiano') {
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, startTime);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, startTime);
+          osc2Gain.gain.setValueAtTime(0.18, startTime);
+          osc2Gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration * 0.7);
+        } else {
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, startTime);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, startTime);
+          osc2Gain.gain.setValueAtTime(0.26, startTime);
+          osc2Gain.gain.exponentialRampToValueAtTime(0.02, startTime + duration * 0.5);
+        }
+
+        const attack = 0.014;
+        const decay = 0.12;
+        const sustain = velocity * (tone === 'epiano' ? 0.5 : 0.35);
+        const release = 0.25;
+
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.linearRampToValueAtTime(velocity, startTime + attack);
+        noteGain.gain.exponentialRampToValueAtTime(Math.max(sustain, 0.001), startTime + attack + decay);
+        noteGain.gain.setValueAtTime(Math.max(sustain, 0.001), startTime + Math.max(duration - release, attack + decay));
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.08);
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(startTime + duration + 0.12);
+        osc2.stop(startTime + duration + 0.12);
+      }
+
+      function clearScheduledVisuals() {
+        activeTimers.forEach((id) => clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function playMidiNote(midi, duration = 1.0, delaySec = 0, highlight = true) {
+        ensureAudioContext();
+        const now = audioCtx.currentTime + delaySec;
+        playNoteFreq(midiToFreq(midi), now, duration);
+
+        if (highlight) {
+          const t1 = setTimeout(() => {
+            flashInstrumentNote(midi, 'is-playing', duration * 750);
+          }, delaySec * 1000);
+          activeTimers.push(t1);
+        }
+      }
+
+      // ---------- Application State ----------
+      const state = {
+        mode: 'intervals',
+        intervalDir: 'ascending',
+        tone: 'guitar',
+        instrumentView: 'fretboard',
+        stringCount: 6,
+        tuningId: 'std6',
+        autoAdvance: false,
+        currentQuestion: null,
+        answered: false,
+        stats: {
+          correct: 0,
+          total: 0,
+          streak: 0,
+          bestStreak: 0,
+        },
+      };
+
+      // ---------- DOM References ----------
+      const els = {
+        modeTabs: document.querySelectorAll('.mode-tab'),
+        dirBtns: document.querySelectorAll('.dir-btn'),
+        intervalDirGroup: document.getElementById('interval-direction-group'),
+        soundToggleBtn: document.getElementById('sound-toggle-btn'),
+        toneLabel: document.getElementById('tone-label'),
+        modeBadge: document.getElementById('mode-badge'),
+        questionPrompt: document.getElementById('question-prompt'),
+        playBtn: document.getElementById('play-btn'),
+        playBtnText: document.getElementById('play-btn-text'),
+        replayBtn: document.getElementById('replay-btn'),
+        rootBtn: document.getElementById('root-btn'),
+        revealBtn: document.getElementById('reveal-btn'),
+        rootNoteLabel: document.getElementById('root-note-label'),
+        autoAdvanceToggle: document.getElementById('auto-advance-toggle'),
+        feedbackBanner: document.getElementById('feedback-banner'),
+        feedbackIcon: document.getElementById('feedback-icon'),
+        feedbackTitle: document.getElementById('feedback-title'),
+        feedbackDetail: document.getElementById('feedback-detail'),
+        nextBtn: document.getElementById('next-btn'),
+        answersGrid: document.getElementById('answers-grid'),
+        pitchModeHint: document.getElementById('pitch-mode-hint'),
+        viewFretboardBtn: document.getElementById('view-fretboard-btn'),
+        viewPianoBtn: document.getElementById('view-piano-btn'),
+        guitarControls: document.getElementById('guitar-controls'),
+        str6Btn: document.getElementById('str-6-btn'),
+        str7Btn: document.getElementById('str-7-btn'),
+        tuningSelect: document.getElementById('tuning-select'),
+        instrumentSubtitle: document.getElementById('instrument-subtitle'),
+        fretboardWrapper: document.getElementById('fretboard-wrapper'),
+        pianoWrapper: document.getElementById('piano-wrapper'),
+        fretboardContainer: document.getElementById('fretboard-container'),
+        fretNumbersRow: document.getElementById('fret-numbers-row'),
+        pianoContainer: document.getElementById('piano-container'),
+        statScore: document.getElementById('stat-score'),
+        statAccuracy: document.getElementById('stat-accuracy'),
+        statStreak: document.getElementById('stat-streak'),
+        statBest: document.getElementById('stat-best'),
+        resetStatsBtn: document.getElementById('reset-stats-btn'),
+      };
+
+      // ---------- Tuning & Fretboard Builders ----------
+      function getCurrentTuning() {
+        const list = TUNINGS[state.stringCount];
+        return list.find((t) => t.id === state.tuningId) || list[0];
+      }
+
+      function populateTuningSelect() {
+        const list = TUNINGS[state.stringCount];
+        els.tuningSelect.innerHTML = '';
+        list.forEach((t) => {
+          const opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.name;
+          opt.className = 'bg-navy-panel text-slate-100';
+          if (t.id === state.tuningId) opt.selected = true;
+          els.tuningSelect.appendChild(opt);
+        });
+      }
+
+      const fretCellsByMidi = new Map();
+
+      function buildFretboard() {
+        els.fretboardContainer.innerHTML = '';
+        els.fretNumbersRow.innerHTML = '';
+        fretCellsByMidi.clear();
+
+        const tuning = getCurrentTuning();
+        const thicknesses = state.stringCount === 7 ? STRING_THICKNESSES_7 : STRING_THICKNESSES_6;
+
+        // Render top-to-bottom: highest pitch string down to lowest pitch string
+        const stringsTopToBottom = tuning.midis
+          .map((openMidi, i) => ({
+            openMidi,
+            label: tuning.notes[i],
+            thickness: thicknesses[tuning.midis.length - 1 - i] || '1.5px',
+          }))
+          .reverse();
+
+        stringsTopToBottom.forEach((str) => {
+          for (let fret = 0; fret <= 12; fret++) {
+            const midi = str.openMidi + fret;
+            const pc = midiToPitchClass(midi);
+
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = `fret-cell ${fret === 0 ? 'nut-col' : ''}`;
+            cell.style.setProperty('--string-thickness', str.thickness);
+            cell.dataset.midi = midi;
+            cell.setAttribute('aria-label', `${str.label} fret ${fret} (${midiToNoteName(midi)})`);
+
+            const marker = document.createElement('span');
+            marker.className = 'fret-marker';
+            marker.textContent = fret === 0 ? str.label : pc;
+            cell.appendChild(marker);
+
+            cell.addEventListener('pointerdown', (e) => {
+              e.preventDefault();
+              playMidiNote(midi, 1.0, 0, false);
+              cell.classList.add('is-playing');
+              setTimeout(() => cell.classList.remove('is-playing'), 550);
+
+              if (state.mode === 'pitch' && !state.answered && state.currentQuestion) {
+                submitAnswer(pc);
+              }
+            });
+
+            els.fretboardContainer.appendChild(cell);
+            if (!fretCellsByMidi.has(midi)) {
+              fretCellsByMidi.set(midi, []);
+            }
+            fretCellsByMidi.get(midi).push(cell);
+          }
+        });
+
+        // Build fret number & inlay indicator row
+        for (let fret = 0; fret <= 12; fret++) {
+          const slot = document.createElement('div');
+          slot.className = `py-1.5 flex items-center justify-center gap-1 ${fret === 0 ? 'text-navy-muted' : ''}`;
+          if (INLAY_FRETS.includes(fret)) {
+            const dots = fret === 12 ? '··' : '·';
+            slot.innerHTML = `<span class="text-blue-400 font-bold">${fret}</span><span class="text-blue-200/80 text-xs leading-none">${dots}</span>`;
+          } else {
+            slot.textContent = fret === 0 ? 'OPEN' : String(fret);
+          }
+          els.fretNumbersRow.appendChild(slot);
+        }
+
+        if (state.instrumentView === 'fretboard') {
+          els.instrumentSubtitle.textContent = `${tuning.notes.join(' ')} · Frets 0–12`;
+        }
+
+        // Preserve revealed highlights when switching tunings/string count
+        if (state.answered && state.currentQuestion) {
+          revealQuestionOnInstruments();
+        }
+      }
+
+      // ---------- Build Visual Piano Keyboard (C4=60 to E5=76) ----------
+      const PIANO_START_MIDI = 60;
+      const PIANO_END_MIDI = 76;
+      const pianoKeysByMidi = new Map();
+
+      function buildPiano() {
+        els.pianoContainer.innerHTML = '';
+        pianoKeysByMidi.clear();
+
+        const whiteMidis = [];
+        for (let m = PIANO_START_MIDI; m <= PIANO_END_MIDI; m++) {
+          if (![1, 3, 6, 8, 10].includes(m % 12)) whiteMidis.push(m);
+        }
+        const whiteWidthPercent = 100 / whiteMidis.length;
+
+        let whiteIndex = 0;
+        for (let m = PIANO_START_MIDI; m <= PIANO_END_MIDI; m++) {
+          const isBlack = [1, 3, 6, 8, 10].includes(m % 12);
+          const noteName = midiToNoteName(m);
+          const shortName = midiToPitchClass(m);
+
+          const key = document.createElement('button');
+          key.type = 'button';
+          key.dataset.midi = m;
+          key.setAttribute('aria-label', noteName);
+
+          if (!isBlack) {
+            key.className = 'white-key';
+            key.innerHTML = `<span>${m === 60 || m === 72 ? noteName : shortName}</span>`;
+            whiteIndex++;
+          } else {
+            key.className = 'black-key';
+            key.style.left = `${whiteIndex * whiteWidthPercent}%`;
+            key.style.width = `${whiteWidthPercent * 0.62}%`;
+            key.innerHTML = `<span>${shortName}</span>`;
+          }
+
+          key.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            playMidiNote(m, 0.9, 0, true);
+            if (state.mode === 'pitch' && !state.answered && state.currentQuestion) {
+              submitAnswer(shortName);
+            }
+          });
+
+          els.pianoContainer.appendChild(key);
+          pianoKeysByMidi.set(m, key);
+        }
+      }
+
+      // ---------- Highlighting Across Both Instruments ----------
+      function clearInstrumentHighlights() {
+        pianoKeysByMidi.forEach((el) => {
+          el.classList.remove('is-root', 'is-highlighted', 'is-correct-pitch', 'is-playing');
+        });
+        fretCellsByMidi.forEach((cells) => {
+          cells.forEach((c) => c.classList.remove('is-root', 'is-highlighted', 'is-correct-pitch', 'is-playing'));
+        });
+      }
+
+      function flashInstrumentNote(midi, className, durationMs = 600) {
+        const pKey = pianoKeysByMidi.get(midi);
+        if (pKey) {
+          pKey.classList.add(className);
+          setTimeout(() => pKey.classList.remove(className), durationMs);
+        }
+
+        const fCells = fretCellsByMidi.get(midi);
+        if (fCells) {
+          fCells.forEach((c) => {
+            c.classList.add(className);
+            setTimeout(() => c.classList.remove(className), durationMs);
+          });
+        }
+      }
+
+      function revealQuestionOnInstruments() {
+        clearInstrumentHighlights();
+        const q = state.currentQuestion;
+        if (!q) return;
+
+        q.notes.forEach((midi, idx) => {
+          const cls =
+            state.mode === 'pitch'
+              ? 'is-correct-pitch'
+              : idx === 0
+              ? 'is-root'
+              : 'is-highlighted';
+
+          const pKey = pianoKeysByMidi.get(midi);
+          if (pKey) pKey.classList.add(cls);
+
+          const fCells = fretCellsByMidi.get(midi);
+          if (fCells) fCells.forEach((c) => c.classList.add(cls));
+        });
+      }
+
+      // ---------- Question Generation (Always Advanced Pool) ----------
+      function getOptionsForCurrentMode() {
+        if (state.mode === 'intervals') return INTERVALS;
+        if (state.mode === 'chords') return CHORDS;
+        if (state.mode === 'scales') return SCALES;
+        return PITCH_CLASSES_ALL.map((pc) => ({ id: NOTE_NAMES[pc], name: NOTE_NAMES[pc], pc }));
+      }
+
+      function generateQuestion() {
+        clearScheduledVisuals();
+        clearInstrumentHighlights();
+        state.answered = false;
+        els.feedbackBanner.classList.add('hidden');
+        els.playBtnText.textContent = 'Play Sound';
+        els.revealBtn.disabled = false;
+
+        const options = getOptionsForCurrentMode();
+        const target = options[Math.floor(Math.random() * options.length)];
+
+        let rootMidi = 60;
+        let notes = [];
+
+        if (state.mode === 'intervals' || state.mode === 'chords' || state.mode === 'scales') {
+          rootMidi = 60 + Math.floor(Math.random() * 5); // C4–E4
+          if (state.mode === 'intervals') {
+            notes = [rootMidi, rootMidi + target.semitones];
+          } else {
+            notes = target.intervals.map((step) => rootMidi + step);
+          }
+        } else {
+          rootMidi = 60;
+          notes = [60 + target.pc];
+        }
+
+        state.currentQuestion = { target, options, rootMidi, notes };
+        els.rootNoteLabel.textContent = state.mode === 'pitch' ? 'C4' : midiToNoteName(rootMidi);
+        renderAnswers(options);
+      }
+
+      function playCurrentQuestion() {
+        if (!state.currentQuestion) return;
+        clearScheduledVisuals();
+        const q = state.currentQuestion;
+        const shouldFlash = state.answered;
+
+        els.playBtn.classList.remove('play-pulse');
+        void els.playBtn.offsetWidth;
+        els.playBtn.classList.add('play-pulse');
+
+        if (state.mode === 'intervals') {
+          const [n1, n2] = q.notes;
+          if (state.intervalDir === 'ascending') {
+            playMidiNote(n1, 0.9, 0, shouldFlash);
+            playMidiNote(n2, 1.05, 0.65, shouldFlash);
+          } else if (state.intervalDir === 'descending') {
+            playMidiNote(n2, 0.9, 0, shouldFlash);
+            playMidiNote(n1, 1.05, 0.65, shouldFlash);
+          } else {
+            playMidiNote(n1, 1.45, 0, shouldFlash);
+            playMidiNote(n2, 1.45, 0, shouldFlash);
+          }
+        } else if (state.mode === 'chords') {
+          q.notes.forEach((m, idx) => {
+            playMidiNote(m, 1.65, idx * 0.045, shouldFlash);
+          });
+        } else if (state.mode === 'scales') {
+          q.notes.forEach((m, idx) => {
+            playMidiNote(m, 0.6, idx * 0.34, shouldFlash);
+          });
+        } else if (state.mode === 'pitch') {
+          playMidiNote(q.notes[0], 1.25, 0, shouldFlash);
+        }
+      }
+
+      function playRootNote() {
+        if (!state.currentQuestion) return;
+        playMidiNote(state.currentQuestion.rootMidi, 0.95, 0, true);
+      }
+
+      // ---------- UI Rendering ----------
+      function renderAnswers(options) {
+        els.answersGrid.innerHTML = '';
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.id = opt.id;
+          btn.className =
+            'answer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-blue-950/70 hover:border-blue-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
+          btn.textContent = opt.name;
+
+          btn.addEventListener('click', () => {
+            if (!state.answered) submitAnswer(opt.id);
+          });
+
+          els.answersGrid.appendChild(btn);
+        });
+      }
+
+      function revealCurrentAnswer() {
+        if (state.answered || !state.currentQuestion) return;
+        state.answered = true;
+        els.revealBtn.disabled = true;
+
+        const q = state.currentQuestion;
+        const buttons = els.answersGrid.querySelectorAll('.answer-btn');
+        buttons.forEach((btn) => {
+          btn.disabled = true;
+          if (btn.dataset.id === q.target.id) {
+            btn.className =
+              'answer-btn px-3 sm:px-4 py-3 rounded-md bg-blue-500/25 border border-blue-400 text-blue-100 font-bold text-xs sm:text-sm text-center';
+          } else {
+            btn.className =
+              'answer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card/40 border border-navy-border/40 text-navy-muted/50 font-medium text-xs sm:text-sm text-center opacity-60';
+          }
+        });
+
+        const noteNamesStr = q.notes.map(midiToNoteName).join(' – ');
+        els.feedbackBanner.classList.remove(
+          'hidden',
+          'bg-blue-500/15',
+          'border-blue-400/40',
+          'text-blue-100',
+          'bg-navy-card',
+          'border-navy-border',
+          'text-slate-200'
+        );
+        els.feedbackBanner.classList.add('bg-navy-card', 'border-blue-500/40', 'text-blue-100');
+        els.feedbackIcon.className = 'w-7 h-7 rounded-md flex items-center justify-center shrink-0 bg-blue-600/80 text-white';
+        els.feedbackIcon.innerHTML = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+        els.feedbackTitle.textContent = `Revealed — ${q.target.name}`;
+        els.feedbackDetail.textContent = `Notes: ${noteNamesStr}`;
+        els.playBtnText.textContent = 'Replay Sound';
+
+        revealQuestionOnInstruments();
+      }
+
+      function submitAnswer(chosenId) {
+        if (state.answered || !state.currentQuestion) return;
+        state.answered = true;
+        els.revealBtn.disabled = true;
+
+        const q = state.currentQuestion;
+        const isCorrect = chosenId === q.target.id;
+
+        state.stats.total++;
+        if (isCorrect) {
+          state.stats.correct++;
+          state.stats.streak++;
+          if (state.stats.streak > state.stats.bestStreak) {
+            state.stats.bestStreak = state.stats.streak;
+          }
+        } else {
+          state.stats.streak = 0;
+        }
+        updateStatsUI();
+
+        const buttons = els.answersGrid.querySelectorAll('.answer-btn');
+        buttons.forEach((btn) => {
+          const id = btn.dataset.id;
+          btn.disabled = true;
+
+          if (id === q.target.id) {
+            btn.className =
+              'answer-btn px-3 sm:px-4 py-3 rounded-md bg-blue-500/25 border border-blue-400 text-blue-100 font-bold text-xs sm:text-sm text-center';
+          } else if (id === chosenId && !isCorrect) {
+            btn.className =
+              'answer-btn px-3 sm:px-4 py-3 rounded-md bg-[#0a1224] border border-slate-500 text-slate-300 font-bold text-xs sm:text-sm text-center line-through';
+          } else {
+            btn.className =
+              'answer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card/40 border border-navy-border/40 text-navy-muted/50 font-medium text-xs sm:text-sm text-center opacity-60';
+          }
+        });
+
+        const noteNamesStr = q.notes.map(midiToNoteName).join(' – ');
+        els.feedbackBanner.classList.remove(
+          'hidden',
+          'bg-blue-500/15',
+          'border-blue-400/40',
+          'text-blue-100',
+          'bg-navy-card',
+          'border-navy-border',
+          'border-blue-500/40',
+          'text-slate-200'
+        );
+
+        if (isCorrect) {
+          els.feedbackBanner.classList.add('bg-blue-500/15', 'border-blue-400/40', 'text-blue-100');
+          els.feedbackIcon.className = 'w-7 h-7 rounded-md flex items-center justify-center shrink-0 bg-blue-600 text-white';
+          els.feedbackIcon.innerHTML = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+          els.feedbackTitle.textContent = `Correct — ${q.target.name}`;
+        } else {
+          els.feedbackBanner.classList.add('bg-navy-card', 'border-navy-border', 'text-slate-200');
+          els.feedbackIcon.className = 'w-7 h-7 rounded-md flex items-center justify-center shrink-0 bg-slate-700 text-white';
+          els.feedbackIcon.innerHTML = '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+          els.feedbackTitle.textContent = `Incorrect — That was ${q.target.name}`;
+        }
+
+        els.feedbackDetail.textContent = `Notes: ${noteNamesStr}`;
+        els.playBtnText.textContent = 'Replay Sound';
+
+        revealQuestionOnInstruments();
+
+        if (state.autoAdvance) {
+          setTimeout(() => {
+            if (state.answered) nextQuestionAndPlay();
+          }, isCorrect ? 1400 : 2200);
+        }
+      }
+
+      function updateStatsUI() {
+        const { correct, total, streak, bestStreak } = state.stats;
+        const pct = total === 0 ? 0 : Math.round((correct / total) * 100);
+        els.statScore.textContent = `${correct} / ${total}`;
+        els.statAccuracy.textContent = `${pct}%`;
+        els.statStreak.textContent = String(streak);
+        els.statBest.textContent = String(bestStreak);
+      }
+
+      function updateInstrumentViewUI() {
+        const isFretboard = state.instrumentView === 'fretboard';
+        els.fretboardWrapper.classList.toggle('hidden', !isFretboard);
+        els.pianoWrapper.classList.toggle('hidden', isFretboard);
+        els.guitarControls.classList.toggle('hidden', !isFretboard);
+
+        els.viewFretboardBtn.setAttribute('aria-selected', String(isFretboard));
+        els.viewPianoBtn.setAttribute('aria-selected', String(!isFretboard));
+
+        els.viewFretboardBtn.className = isFretboard
+          ? 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+
+        els.viewPianoBtn.className = !isFretboard
+          ? 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+
+        els.str6Btn.className =
+          state.stringCount === 6
+            ? 'str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            : 'str-count-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
+
+        els.str7Btn.className =
+          state.stringCount === 7
+            ? 'str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            : 'str-count-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
+
+        if (isFretboard) {
+          const tuning = getCurrentTuning();
+          els.instrumentSubtitle.textContent = `${tuning.notes.join(' ')} · Frets 0–12`;
+        } else {
+          els.instrumentSubtitle.textContent = 'Keyboard Range (C4–E5)';
+        }
+      }
+
+      function updateModeUI() {
+        els.modeTabs.forEach((tab) => {
+          const active = tab.dataset.mode === state.mode;
+          tab.className = active
+            ? 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-blue-600 border-blue-400/60 text-white shadow-sm'
+            : 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-navy-panel border-navy-border text-navy-muted hover:text-white hover:border-blue-400/40';
+        });
+
+        els.dirBtns.forEach((btn) => {
+          const active = btn.dataset.dir === state.intervalDir;
+          btn.className = active
+            ? 'dir-btn px-3 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            : 'dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
+        });
+
+        const modeLabels = {
+          intervals: { badge: 'Intervals', prompt: 'Listen and identify the interval' },
+          chords: { badge: 'Chords', prompt: 'Listen and identify the chord quality' },
+          scales: { badge: 'Scales / Modes', prompt: 'Listen and identify the scale or mode' },
+          pitch: { badge: 'Note Pitch', prompt: 'Identify the single pitch (relative to C4)' },
+        };
+
+        els.modeBadge.textContent = modeLabels[state.mode].badge;
+        els.questionPrompt.textContent = modeLabels[state.mode].prompt;
+
+        els.intervalDirGroup.classList.toggle('hidden', state.mode !== 'intervals');
+        els.pitchModeHint.classList.toggle('hidden', state.mode !== 'pitch');
+      }
+
+      function nextQuestionAndPlay() {
+        generateQuestion();
+        playCurrentQuestion();
+      }
+
+      // ---------- Event Listeners ----------
+      els.modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mode = tab.dataset.mode;
+          updateModeUI();
+          generateQuestion();
+        });
+      });
+
+      els.dirBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.intervalDir = btn.dataset.dir;
+          updateModeUI();
+          if (state.currentQuestion) playCurrentQuestion();
+        });
+      });
+
+      els.soundToggleBtn.addEventListener('click', () => {
+        const order = ['guitar', 'epiano', 'piano'];
+        const labels = { guitar: 'Guitar', epiano: 'Electric Piano', piano: 'Warm Piano' };
+        const nextIdx = (order.indexOf(state.tone) + 1) % order.length;
+        state.tone = order[nextIdx];
+        els.toneLabel.textContent = labels[state.tone];
+      });
+
+      els.viewFretboardBtn.addEventListener('click', () => {
+        state.instrumentView = 'fretboard';
+        updateInstrumentViewUI();
+      });
+
+      els.viewPianoBtn.addEventListener('click', () => {
+        state.instrumentView = 'piano';
+        updateInstrumentViewUI();
+      });
+
+      els.str6Btn.addEventListener('click', () => {
+        if (state.stringCount === 6) return;
+        state.stringCount = 6;
+        state.tuningId = TUNINGS[6][0].id;
+        populateTuningSelect();
+        buildFretboard();
+        updateInstrumentViewUI();
+      });
+
+      els.str7Btn.addEventListener('click', () => {
+        if (state.stringCount === 7) return;
+        state.stringCount = 7;
+        state.tuningId = TUNINGS[7][0].id;
+        populateTuningSelect();
+        buildFretboard();
+        updateInstrumentViewUI();
+      });
+
+      els.tuningSelect.addEventListener('change', (e) => {
+        state.tuningId = e.target.value;
+        buildFretboard();
+        updateInstrumentViewUI();
+      });
+
+      els.playBtn.addEventListener('click', () => playCurrentQuestion());
+      els.replayBtn.addEventListener('click', () => playCurrentQuestion());
+      els.rootBtn.addEventListener('click', () => playRootNote());
+      els.revealBtn.addEventListener('click', () => revealCurrentAnswer());
+      els.nextBtn.addEventListener('click', () => nextQuestionAndPlay());
+
+      els.autoAdvanceToggle.addEventListener('change', (e) => {
+        state.autoAdvance = e.target.checked;
+      });
+
+      els.resetStatsBtn.addEventListener('click', () => {
+        state.stats = { correct: 0, total: 0, streak: 0, bestStreak: 0 };
+        updateStatsUI();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          playCurrentQuestion();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          playRootNote();
+        } else if (e.key === 'Enter' && state.answered) {
+          e.preventDefault();
+          nextQuestionAndPlay();
+        }
+      });
+
+      // ---------- Initialize ----------
+      populateTuningSelect();
+      buildFretboard();
+      buildPiano();
+      updateInstrumentViewUI();
+      updateModeUI();
+      updateStatsUI();
+      generateQuestion();
+    })();
+  </script>
+</body>
+</html>
