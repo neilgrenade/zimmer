@@ -34,6 +34,51 @@
     };
   </script>
   <style>
+    :root,
+    html {
+      color-scheme: dark;
+    }
+
+    select {
+      color-scheme: dark;
+      background-color: #0f1a33;
+      color: #e2e8f0;
+    }
+
+    select option,
+    select optgroup {
+      background-color: #0f1a33;
+      color: #e2e8f0;
+    }
+
+    select option:hover,
+    select option:checked,
+    select option:focus {
+      background-color: #1e3a5f;
+      color: #f8fafc;
+    }
+
+    /* Custom Dark Navy Dropdown Menus */
+    .custom-dropdown-menu {
+      background-color: #0f1a33;
+      border: 1px solid #1e3a5f;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.72);
+    }
+    .custom-dropdown-item {
+      background-color: transparent;
+      color: #e2e8f0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .custom-dropdown-item:hover {
+      background-color: #1a2d54;
+      color: #38bdf8;
+    }
+    .custom-dropdown-item.is-active {
+      background-color: #1a2d54;
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
     body {
       background-color: #060b16;
       background-image:
@@ -165,7 +210,7 @@
     /* ---- Guitar Fretboard Styles (Navy Theme) ---- */
     .fretboard-grid {
       display: grid;
-      grid-template-columns: 52px repeat(12, minmax(46px, 1fr));
+      grid-template-columns: 56px repeat(12, minmax(46px, 1fr));
       user-select: none;
       touch-action: manipulation;
     }
@@ -223,9 +268,10 @@
     }
     .fret-cell.nut-col .fret-marker {
       color: #93c5fd;
-      min-width: 30px;
+      min-width: 34px;
       padding: 0 4px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .fret-cell.is-playing .fret-marker {
       background: #3b82f6 !important;
@@ -389,11 +435,42 @@
           </h2>
         </div>
 
-        <!-- Interval Direction Control -->
-        <div id="interval-direction-group" class="flex items-center bg-navy-card border border-navy-border rounded-md p-1 self-start sm:self-center">
-          <button data-dir="ascending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Ascending</button>
-          <button data-dir="descending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Descending</button>
-          <button data-dir="harmonic" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition">Harmonic</button>
+        <!-- Playback Parameters (Top Right) -->
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <!-- Manual Root Note Lock / Selector (Custom Dark Navy Dropdown) -->
+          <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md pl-2.5 pr-1 py-1 gap-1.5 whitespace-nowrap">
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-navy-muted whitespace-nowrap">Root:</span>
+            <div class="relative shrink-0" id="root-dropdown">
+              <button
+                type="button"
+                id="root-dropdown-btn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Root note lock"
+                class="flex items-center justify-between gap-2 bg-[#0f1a33] border border-[#1e3a5f] hover:border-[#38bdf8]/60 hover:text-white focus:outline-none text-xs font-semibold text-blue-200 rounded pl-2.5 pr-2 py-1 cursor-pointer whitespace-nowrap min-w-[96px] transition disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:border-[#1e3a5f]"
+              >
+                <span id="root-dropdown-label" class="whitespace-nowrap">Random</span>
+                <svg class="w-3.5 h-3.5 text-navy-muted shrink-0 transition-transform" id="root-dropdown-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="root-dropdown-menu"
+                role="listbox"
+                aria-label="Select root note"
+                class="custom-dropdown-menu hidden absolute right-0 top-full mt-1.5 w-36 max-h-64 overflow-y-auto no-scrollbar rounded-md py-1 z-50"
+              >
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Interval Direction Control -->
+          <div id="interval-direction-group" class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1 whitespace-nowrap">
+            <button data-dir="ascending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap">Ascending</button>
+            <button data-dir="descending" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap">Descending</button>
+            <button data-dir="harmonic" class="dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition whitespace-nowrap">Harmonic</button>
+          </div>
         </div>
       </div>
 
@@ -474,31 +551,47 @@
     <!-- Visual Instrument Section (Fretboard / Piano Toggle + Guitar String/Tuning Controls) -->
     <section class="bg-navy-panel border border-navy-border rounded-lg p-4 sm:p-5 shadow-xl">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
-        <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+        <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
           <!-- Instrument View Switcher -->
           <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1" role="tablist" aria-label="Instrument view">
-            <button id="view-fretboard-btn" role="tab" aria-selected="true" class="view-toggle-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+            <button type="button" id="view-fretboard-btn" role="tab" aria-selected="true" class="view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm">
               Fretboard
             </button>
-            <button id="view-piano-btn" role="tab" aria-selected="false" class="view-toggle-btn whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition">
+            <button type="button" id="view-piano-btn" role="tab" aria-selected="false" class="view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white">
               Piano
             </button>
           </div>
 
-          <!-- Guitar-Specific Controls: 6-String / 7-String + Tuning Selector -->
-          <div id="guitar-controls" class="flex flex-nowrap items-center shrink-0 gap-2">
-            <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1" role="group" aria-label="Guitar string count">
-              <button id="str-6-btn" type="button" class="str-count-btn whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition">6-String</button>
-              <button id="str-7-btn" type="button" class="str-count-btn whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-semibold transition">7-String</button>
+          <!-- Guitar String Count & Tuning Controls (Shown in Fretboard View) -->
+          <div id="guitar-controls" class="flex flex-nowrap items-center gap-2 shrink-0">
+            <div class="flex items-center shrink-0 bg-navy-card border border-navy-border rounded-md p-1" aria-label="String count">
+              <button type="button" id="str-6-btn" class="str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white">6-Str</button>
+              <button type="button" id="str-7-btn" class="str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white">7-Str</button>
             </div>
 
-            <div class="relative shrink-0">
-              <select id="tuning-select" aria-label="Guitar tuning" class="appearance-none whitespace-nowrap bg-navy-card border border-navy-border hover:border-blue-400/60 focus:border-blue-400 focus:outline-none rounded-md pl-2.5 pr-7 py-1.5 text-xs font-medium text-blue-100 transition cursor-pointer max-w-[240px] sm:max-w-[270px] truncate">
+            <!-- Custom Dark Navy Guitar Tuning Dropdown -->
+            <div class="relative shrink-0" id="tuning-dropdown">
+              <button
+                type="button"
+                id="tuning-dropdown-btn"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Guitar tuning"
+                class="flex items-center justify-between gap-2 whitespace-nowrap bg-[#0f1a33] border border-[#1e3a5f] hover:border-[#38bdf8]/60 focus:border-[#38bdf8] focus:outline-none rounded-md pl-2.5 pr-2 py-1.5 text-xs font-medium text-blue-100 transition cursor-pointer min-w-[230px] max-w-[280px]"
+              >
+                <span id="tuning-dropdown-label" class="whitespace-nowrap truncate">Standard (E A D G B E)</span>
+                <svg class="w-3.5 h-3.5 text-navy-muted shrink-0 transition-transform" id="tuning-dropdown-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="tuning-dropdown-menu"
+                role="listbox"
+                aria-label="Select guitar tuning"
+                class="custom-dropdown-menu hidden absolute left-0 top-full mt-1.5 min-w-[250px] w-max max-w-[320px] max-h-64 overflow-y-auto no-scrollbar rounded-md py-1 z-50"
+              >
                 <!-- Populated dynamically based on 6-string / 7-string -->
-              </select>
-              <svg class="w-3.5 h-3.5 text-navy-muted pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+              </div>
             </div>
           </div>
         </div>
@@ -767,6 +860,7 @@
         instrumentView: 'fretboard',
         stringCount: 6,
         tuningId: 'std6',
+        lockedRootMidi: null, // null = Random (A3–G#4), or MIDI 57–68
         autoAdvance: false,
         currentQuestion: null,
         answered: false,
@@ -793,6 +887,11 @@
         rootBtn: document.getElementById('root-btn'),
         revealBtn: document.getElementById('reveal-btn'),
         rootNoteLabel: document.getElementById('root-note-label'),
+        rootDropdown: document.getElementById('root-dropdown'),
+        rootDropdownBtn: document.getElementById('root-dropdown-btn'),
+        rootDropdownLabel: document.getElementById('root-dropdown-label'),
+        rootDropdownMenu: document.getElementById('root-dropdown-menu'),
+        rootDropdownChevron: document.getElementById('root-dropdown-chevron'),
         autoAdvanceToggle: document.getElementById('auto-advance-toggle'),
         feedbackBanner: document.getElementById('feedback-banner'),
         feedbackIcon: document.getElementById('feedback-icon'),
@@ -806,12 +905,16 @@
         guitarControls: document.getElementById('guitar-controls'),
         str6Btn: document.getElementById('str-6-btn'),
         str7Btn: document.getElementById('str-7-btn'),
-        tuningSelect: document.getElementById('tuning-select'),
+        tuningDropdown: document.getElementById('tuning-dropdown'),
+        tuningDropdownBtn: document.getElementById('tuning-dropdown-btn'),
+        tuningDropdownLabel: document.getElementById('tuning-dropdown-label'),
+        tuningDropdownMenu: document.getElementById('tuning-dropdown-menu'),
+        tuningDropdownChevron: document.getElementById('tuning-dropdown-chevron'),
         instrumentSubtitle: document.getElementById('instrument-subtitle'),
         fretboardWrapper: document.getElementById('fretboard-wrapper'),
-        pianoWrapper: document.getElementById('piano-wrapper'),
         fretboardContainer: document.getElementById('fretboard-container'),
         fretNumbersRow: document.getElementById('fret-numbers-row'),
+        pianoWrapper: document.getElementById('piano-wrapper'),
         pianoContainer: document.getElementById('piano-container'),
         statScore: document.getElementById('stat-score'),
         statAccuracy: document.getElementById('stat-accuracy'),
@@ -819,6 +922,60 @@
         statBest: document.getElementById('stat-best'),
         resetStatsBtn: document.getElementById('reset-stats-btn'),
       };
+
+      // ---------- Custom Dropdown Options & Helpers ----------
+      const ROOT_LOCK_OPTIONS = [
+        { value: 'random', label: 'Random' },
+        { value: '57', label: 'A (A3)' },
+        { value: '58', label: 'A# / Bb' },
+        { value: '59', label: 'B (B3)' },
+        { value: '60', label: 'C (C4)' },
+        { value: '61', label: 'C# / Db' },
+        { value: '62', label: 'D (D4)' },
+        { value: '63', label: 'D# / Eb' },
+        { value: '64', label: 'E (E4)' },
+        { value: '65', label: 'F (F4)' },
+        { value: '66', label: 'F# / Gb' },
+        { value: '67', label: 'G (G4)' },
+        { value: '68', label: 'G# / Ab' },
+      ];
+
+      function closeAllDropdowns() {
+        if (els.rootDropdownMenu) {
+          els.rootDropdownMenu.classList.add('hidden');
+          els.rootDropdownBtn.setAttribute('aria-expanded', 'false');
+          els.rootDropdownChevron.classList.remove('rotate-180');
+        }
+        if (els.tuningDropdownMenu) {
+          els.tuningDropdownMenu.classList.add('hidden');
+          els.tuningDropdownBtn.setAttribute('aria-expanded', 'false');
+          els.tuningDropdownChevron.classList.remove('rotate-180');
+        }
+      }
+
+      function populateRootMenu() {
+        els.rootDropdownMenu.innerHTML = '';
+        const currentVal = state.lockedRootMidi === null ? 'random' : String(state.lockedRootMidi);
+
+        ROOT_LOCK_OPTIONS.forEach((opt) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.role = 'option';
+          item.setAttribute('aria-selected', String(opt.value === currentVal));
+          item.className = `custom-dropdown-item w-full text-left px-3 py-1.5 text-xs whitespace-nowrap flex items-center justify-between ${
+            opt.value === currentVal ? 'is-active' : ''
+          }`;
+          item.textContent = opt.label;
+          item.addEventListener('click', () => {
+            state.lockedRootMidi = opt.value === 'random' ? null : parseInt(opt.value, 10);
+            els.rootDropdownLabel.textContent = opt.label;
+            populateRootMenu();
+            closeAllDropdowns();
+            nextQuestionAndPlay();
+          });
+          els.rootDropdownMenu.appendChild(item);
+        });
+      }
 
       // ---------- Tuning & Fretboard Builders ----------
       function getCurrentTuning() {
@@ -828,14 +985,27 @@
 
       function populateTuningSelect() {
         const list = TUNINGS[state.stringCount];
-        els.tuningSelect.innerHTML = '';
+        const currentTuning = getCurrentTuning();
+        els.tuningDropdownLabel.textContent = currentTuning.name;
+        els.tuningDropdownMenu.innerHTML = '';
+
         list.forEach((t) => {
-          const opt = document.createElement('option');
-          opt.value = t.id;
-          opt.textContent = t.name;
-          opt.className = 'bg-navy-panel text-slate-100';
-          if (t.id === state.tuningId) opt.selected = true;
-          els.tuningSelect.appendChild(opt);
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.role = 'option';
+          item.setAttribute('aria-selected', String(t.id === state.tuningId));
+          item.className = `custom-dropdown-item w-full text-left px-3 py-1.5 text-xs whitespace-nowrap ${
+            t.id === state.tuningId ? 'is-active' : ''
+          }`;
+          item.textContent = t.name;
+          item.addEventListener('click', () => {
+            state.tuningId = t.id;
+            populateTuningSelect();
+            closeAllDropdowns();
+            buildFretboard();
+            updateInstrumentViewUI();
+          });
+          els.tuningDropdownMenu.appendChild(item);
         });
       }
 
@@ -1031,26 +1201,39 @@
         els.revealBtn.disabled = false;
 
         const options = getOptionsForCurrentMode();
-        const target = options[Math.floor(Math.random() * options.length)];
+        let target = options[Math.floor(Math.random() * options.length)];
 
         let rootMidi = 60;
         let notes = [];
 
         if (state.mode === 'intervals' || state.mode === 'chords' || state.mode === 'scales') {
-          // Full 12-note chromatic root pool: A4 (MIDI 69) through G#5 (MIDI 80)
-          rootMidi = 69 + Math.floor(Math.random() * 12);
+          // Use manually locked root (A3=57 to G#4=68), or pick randomly across the full chromatic octave
+          rootMidi =
+            state.lockedRootMidi !== null
+              ? state.lockedRootMidi
+              : 57 + Math.floor(Math.random() * 12);
           if (state.mode === 'intervals') {
             notes = [rootMidi, rootMidi + target.semitones];
           } else {
             notes = target.intervals.map((step) => rootMidi + step);
           }
         } else {
-          rootMidi = 60;
-          notes = [60 + target.pc];
+          if (state.lockedRootMidi !== null) {
+            const lockedPc = state.lockedRootMidi % 12;
+            const matchedTarget = options.find((opt) => opt.pc === lockedPc);
+            if (matchedTarget) {
+              target = matchedTarget;
+            }
+            rootMidi = state.lockedRootMidi;
+            notes = [state.lockedRootMidi];
+          } else {
+            rootMidi = 60;
+            notes = [60 + target.pc];
+          }
         }
 
         state.currentQuestion = { target, options, rootMidi, notes };
-        els.rootNoteLabel.textContent = state.mode === 'pitch' ? 'C4' : midiToNoteName(rootMidi);
+        els.rootNoteLabel.textContent = midiToNoteName(rootMidi);
         renderAnswers(options);
       }
 
@@ -1243,22 +1426,22 @@
         els.viewPianoBtn.setAttribute('aria-selected', String(!isFretboard));
 
         els.viewFretboardBtn.className = isFretboard
-          ? 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
-          : 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+          ? 'view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
 
         els.viewPianoBtn.className = !isFretboard
-          ? 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
-          : 'view-toggle-btn px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+          ? 'view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          : 'view-toggle-btn whitespace-nowrap shrink-0 px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
 
         els.str6Btn.className =
           state.stringCount === 6
-            ? 'str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
-            : 'str-count-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
+            ? 'str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            : 'str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
 
         els.str7Btn.className =
           state.stringCount === 7
-            ? 'str-count-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
-            : 'str-count-btn px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
+            ? 'str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            : 'str-count-btn whitespace-nowrap shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
 
         if (isFretboard) {
           const tuning = getCurrentTuning();
@@ -1295,6 +1478,13 @@
 
         els.intervalDirGroup.classList.toggle('hidden', state.mode !== 'intervals');
         els.pitchModeHint.classList.toggle('hidden', state.mode !== 'pitch');
+
+        // Dim and disable root lock dropdown in Note Pitch mode
+        const isPitchMode = state.mode === 'pitch';
+        els.rootDropdownBtn.disabled = isPitchMode;
+        if (isPitchMode) {
+          closeAllDropdowns();
+        }
       }
 
       function nextQuestionAndPlay() {
@@ -1355,10 +1545,33 @@
         updateInstrumentViewUI();
       });
 
-      els.tuningSelect.addEventListener('change', (e) => {
-        state.tuningId = e.target.value;
-        buildFretboard();
-        updateInstrumentViewUI();
+      els.rootDropdownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (els.rootDropdownBtn.disabled) return;
+        const willOpen = els.rootDropdownMenu.classList.contains('hidden');
+        closeAllDropdowns();
+        if (willOpen) {
+          els.rootDropdownMenu.classList.remove('hidden');
+          els.rootDropdownBtn.setAttribute('aria-expanded', 'true');
+          els.rootDropdownChevron.classList.add('rotate-180');
+        }
+      });
+
+      els.tuningDropdownBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = els.tuningDropdownMenu.classList.contains('hidden');
+        closeAllDropdowns();
+        if (willOpen) {
+          els.tuningDropdownMenu.classList.remove('hidden');
+          els.tuningDropdownBtn.setAttribute('aria-expanded', 'true');
+          els.tuningDropdownChevron.classList.add('rotate-180');
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!els.rootDropdown.contains(e.target) && !els.tuningDropdown.contains(e.target)) {
+          closeAllDropdowns();
+        }
       });
 
       els.playBtn.addEventListener('click', () => playCurrentQuestion());
@@ -1377,6 +1590,10 @@
       });
 
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllDropdowns();
+          return;
+        }
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
         if (e.code === 'Space') {
           e.preventDefault();
@@ -1391,6 +1608,7 @@
       });
 
       // ---------- Initialize ----------
+      populateRootMenu();
       populateTuningSelect();
       buildFretboard();
       buildPiano();
