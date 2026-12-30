@@ -426,7 +426,7 @@
         </div>
 
         <button id="sound-toggle-btn" title="Cycle instrument tone" class="px-3.5 py-2 rounded-md bg-navy-panel border border-navy-border text-xs font-semibold text-slate-200 hover:text-white hover:border-blue-400/70 transition flex items-center gap-2 shadow-sm">
-          <span class="w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
+          <span id="tone-dot" class="w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]"></span>
           <span id="tone-label">Guitar</span>
         </button>
       </div>
@@ -1074,6 +1074,7 @@
         dirBtns: document.querySelectorAll('.dir-btn'),
         intervalDirGroup: document.getElementById('interval-direction-group'),
         soundToggleBtn: document.getElementById('sound-toggle-btn'),
+        toneDot: document.getElementById('tone-dot'),
         toneLabel: document.getElementById('tone-label'),
         modeBadge: document.getElementById('mode-badge'),
         questionPrompt: document.getElementById('question-prompt'),
@@ -1152,15 +1153,29 @@
 
       function populateRootMenu() {
         els.rootDropdownMenu.innerHTML = '';
-        const currentVal = state.lockedRootMidi === null ? 'random' : String(state.lockedRootMidi);
+        const isPlayback = state.appModule === 'playback';
+        const options = isPlayback
+          ? ROOT_LOCK_OPTIONS.filter((opt) => opt.value !== 'random')
+          : ROOT_LOCK_OPTIONS;
+        const effectiveVal =
+          isPlayback && state.lockedRootMidi === null
+            ? '60'
+            : state.lockedRootMidi === null
+            ? 'random'
+            : String(state.lockedRootMidi);
 
-        ROOT_LOCK_OPTIONS.forEach((opt) => {
+        const activeOpt = options.find((o) => o.value === effectiveVal) || options[0];
+        if (activeOpt && els.rootDropdownLabel) {
+          els.rootDropdownLabel.textContent = activeOpt.label;
+        }
+
+        options.forEach((opt) => {
           const item = document.createElement('button');
           item.type = 'button';
           item.role = 'option';
-          item.setAttribute('aria-selected', String(opt.value === currentVal));
+          item.setAttribute('aria-selected', String(opt.value === effectiveVal));
           item.className = `custom-dropdown-item w-full text-left px-3 py-1.5 text-xs whitespace-nowrap flex items-center justify-between ${
-            opt.value === currentVal ? 'is-active' : ''
+            opt.value === effectiveVal ? 'is-active' : ''
           }`;
           item.textContent = opt.label;
           item.addEventListener('click', () => {
@@ -1645,6 +1660,8 @@
         const isPlayback = state.appModule === 'playback';
         const isMetro = state.appModule === 'metronome';
 
+        populateRootMenu();
+
         document.body.classList.remove('theme-playback', 'theme-metronome');
         if (isPlayback) document.body.classList.add('theme-playback');
         if (isMetro) document.body.classList.add('theme-metronome');
@@ -1668,6 +1685,14 @@
         els.studioMain.classList.toggle('hidden', isMetro);
         els.instrumentSection.classList.toggle('hidden', isMetro);
         els.metroSection.classList.toggle('hidden', !isMetro);
+
+        // Hide tone selector in Metronome; turn its square dot purple in Playback
+        els.soundToggleBtn.classList.toggle('hidden', isMetro);
+        if (els.toneDot) {
+          els.toneDot.className = isPlayback
+            ? 'w-2 h-2 rounded-sm bg-purple-400 shadow-[0_0_8px_rgba(192,132,252,0.8)]'
+            : 'w-2 h-2 rounded-sm bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.8)]';
+        }
 
         els.quizPlaybackBar.classList.toggle('hidden', isPlayback);
         els.explorerInfoBar.classList.toggle('hidden', !isPlayback);
