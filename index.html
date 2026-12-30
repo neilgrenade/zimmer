@@ -86,6 +86,69 @@
         radial-gradient(circle at 85% 90%, rgba(30, 58, 138, 0.12), transparent 45%);
       color: #e8eef8;
       min-height: 100vh;
+      transition: background-image 0.3s ease;
+    }
+
+    /* Playback module theme (Purple) */
+    body.theme-playback {
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(168, 85, 247, 0.18), transparent 48%),
+        radial-gradient(circle at 85% 90%, rgba(88, 28, 135, 0.16), transparent 45%);
+    }
+    body.theme-playback .custom-dropdown-item:hover,
+    body.theme-playback .custom-dropdown-item.is-active {
+      background-color: #2e1065;
+      color: #e9d5ff;
+    }
+    body.theme-playback #instrument-section .bg-blue-600 {
+      background-color: #9333ea !important;
+      color: #ffffff !important;
+    }
+    body.theme-playback #instrument-section .fret-cell.is-root .fret-marker,
+    body.theme-playback #instrument-section .white-key.is-root {
+      background: #f3e8ff !important;
+      color: #2e1065 !important;
+      border-color: #a855f7 !important;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.55) !important;
+    }
+    body.theme-playback #instrument-section .fret-cell.is-highlighted .fret-marker,
+    body.theme-playback #instrument-section .fret-cell.is-playing .fret-marker,
+    body.theme-playback #instrument-section .fret-cell.is-correct-pitch .fret-marker,
+    body.theme-playback #instrument-section .white-key.is-highlighted,
+    body.theme-playback #instrument-section .white-key.is-correct-pitch,
+    body.theme-playback #instrument-section .black-key.is-highlighted,
+    body.theme-playback #instrument-section .black-key.is-correct-pitch {
+      background: #9333ea !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.6) !important;
+    }
+
+    /* Metronome module theme (Green) */
+    body.theme-metronome {
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.16), transparent 48%),
+        radial-gradient(circle at 85% 90%, rgba(6, 78, 59, 0.14), transparent 45%);
+    }
+
+    /* Range slider styling for Metronome BPM */
+    input[type="range"].metro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e3156;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].metro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #d1fae5;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
     }
 
     /* Hide scrollbar cleanly on small horizontal strips */
@@ -232,7 +295,6 @@
       background-color: #080e1c;
       border-right: 4px solid #60a5fa;
     }
-    /* String line drawn horizontally through each cell */
     .fret-cell::before {
       content: '';
       position: absolute;
@@ -335,15 +397,10 @@
               <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.15" />
             </linearGradient>
           </defs>
-          <!-- Sleek outer frame -->
           <rect x="1.5" y="1.5" width="45" height="45" rx="9" fill="url(#zimmerBg)" stroke="#1e3156" stroke-width="1.5" />
-          <!-- Upper angular Z bar -->
           <path d="M11 12.5H37.5L32.5 18.5H11V12.5Z" fill="url(#zimmerGrad)" />
-          <!-- Diagonal blade stroke -->
           <path d="M37.5 12.5L17.5 35.5H10.5L30.5 12.5H37.5Z" fill="url(#zimmerGrad)" />
-          <!-- Lower angular Z bar -->
           <path d="M10.5 35.5L15.5 29.5H37.5V35.5H10.5Z" fill="url(#zimmerGrad)" />
-          <!-- Subtle glowing diagonal accent line -->
           <line x1="9" y1="38" x2="39" y2="10" stroke="url(#zimmerStreak)" stroke-width="1.25" stroke-linecap="round" />
         </svg>
 
@@ -353,15 +410,18 @@
         </div>
       </div>
 
-      <!-- Tone Control -->
+      <!-- Module Switcher & Tone Control -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <!-- Module Switcher: Quiz / Playback -->
+        <!-- Module Switcher: Quiz / Playback / Metronome -->
         <div class="flex items-center bg-navy-panel border border-navy-border rounded-md p-1" role="tablist" aria-label="App module">
           <button type="button" id="module-quiz-btn" role="tab" aria-selected="true" class="whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm">
             Quiz
           </button>
           <button type="button" id="module-playback-btn" role="tab" aria-selected="false" class="whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white">
             Playback
+          </button>
+          <button type="button" id="module-metro-btn" role="tab" aria-selected="false" class="whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white">
+            Metronome
           </button>
         </div>
 
@@ -416,7 +476,7 @@
     </section>
 
     <!-- Training Mode Tabs -->
-    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Training modes">
+    <nav id="mode-tabs-nav" class="flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Training modes">
       <button data-mode="intervals" class="mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border">
         Intervals
       </button>
@@ -431,8 +491,8 @@
       </button>
     </nav>
 
-    <!-- Main Quiz Card -->
-    <main class="bg-navy-panel border border-navy-border rounded-lg p-5 sm:p-6 shadow-2xl shadow-black/50 flex flex-col gap-5">
+    <!-- Main Quiz / Playback Card -->
+    <main id="studio-main" class="bg-navy-panel border border-navy-border rounded-lg p-5 sm:p-6 shadow-2xl shadow-black/50 flex flex-col gap-5">
 
       <!-- Mode Options & Prompt Row -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -520,9 +580,9 @@
       <div id="explorer-info-bar" class="hidden bg-navy-card border border-navy-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p id="explorer-selected-title" class="text-sm font-semibold text-white">Select an item below to play &amp; visualize</p>
-          <p id="explorer-selected-notes" class="text-xs font-mono text-blue-300 mt-0.5">—</p>
+          <p id="explorer-selected-notes" class="text-xs font-mono text-purple-300 mt-0.5">—</p>
         </div>
-        <button id="explorer-replay-btn" type="button" class="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+        <button id="explorer-replay-btn" type="button" class="px-4 py-2 rounded-md bg-purple-600 hover:bg-purple-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
           <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           Play Again
         </button>
@@ -571,7 +631,7 @@
     </main>
 
     <!-- Visual Instrument Section (Fretboard / Piano Toggle + Guitar String/Tuning Controls) -->
-    <section class="bg-navy-panel border border-navy-border rounded-lg p-4 sm:p-5 shadow-xl">
+    <section id="instrument-section" class="bg-navy-panel border border-navy-border rounded-lg p-4 sm:p-5 shadow-xl">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
         <div class="flex flex-wrap lg:flex-nowrap items-center gap-2 min-w-0">
           <!-- Instrument View Switcher -->
@@ -645,6 +705,80 @@
         <div class="min-w-[500px] sm:min-w-0">
           <div id="piano-container" class="piano-keys rounded-b-md overflow-hidden shadow-inner border-t-4 border-[#060b16]">
             <!-- Generated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Polyrhythmic Metronome Module (Green Theme) -->
+    <section id="metro-section" class="hidden bg-navy-panel border border-emerald-500/25 rounded-lg p-5 sm:p-6 shadow-2xl shadow-black/50">
+      <div class="flex flex-col lg:flex-row items-center lg:items-start justify-between gap-8">
+        <!-- Left: Circular Geometry Canvas -->
+        <div class="flex flex-col items-center gap-3 w-full lg:w-1/2">
+          <div class="relative w-full max-w-[360px] aspect-square flex items-center justify-center rounded-full bg-[#080e1c] border border-emerald-500/25 shadow-inner">
+            <canvas id="metro-canvas" class="w-full h-full cursor-pointer"></canvas>
+          </div>
+          <p class="text-xs text-navy-muted text-center">
+            Tap any numbered node on the outer (<span class="text-emerald-400 font-semibold">Voice A</span>) or inner (<span class="text-teal-300 font-semibold">Voice B</span>) ring to toggle beats.
+          </p>
+        </div>
+
+        <!-- Right: Transport, Tempo, Voices & Presets -->
+        <div class="w-full lg:w-1/2 space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-emerald-300 tracking-tight">Polyrhythmic Metronome</h2>
+            <p class="text-xs text-navy-muted mt-0.5">Dual-ring rhythmic geometry with independent step counts and live playhead sweep.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="metro-play-btn" type="button" class="px-5 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs uppercase tracking-wider transition shadow-md shadow-emerald-950/50">
+              <span id="metro-play-label">Play</span>
+            </button>
+            <button id="metro-restart-btn" type="button" class="px-4 py-2.5 rounded-md bg-navy-card hover:bg-emerald-950/60 border border-navy-border text-slate-200 font-semibold text-xs uppercase tracking-wider transition">
+              Restart
+            </button>
+          </div>
+
+          <div class="p-4 rounded-lg bg-navy-card border border-navy-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-navy-muted">Tempo</span>
+              <span class="text-lg font-bold font-mono text-emerald-300"><span id="metro-bpm-val">100</span> <span class="text-xs text-navy-muted font-normal">BPM</span></span>
+            </div>
+            <input id="metro-bpm-slider" type="range" min="40" max="240" value="100" class="w-full metro-slider" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-lg bg-navy-card border border-emerald-500/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-emerald-400">Voice A (Outer)</span>
+                <span id="metro-a-steps" class="font-mono text-sm font-bold text-white">4</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="metro-a-dec" type="button" class="flex-1 py-1.5 rounded-md bg-navy-panel hover:bg-emerald-950/60 text-slate-200 font-bold text-sm border border-navy-border">−</button>
+                <button id="metro-a-inc" type="button" class="flex-1 py-1.5 rounded-md bg-navy-panel hover:bg-emerald-950/60 text-slate-200 font-bold text-sm border border-navy-border">+</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-lg bg-navy-card border border-teal-500/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-teal-300">Voice B (Inner)</span>
+                <span id="metro-b-steps" class="font-mono text-sm font-bold text-white">3</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="metro-b-dec" type="button" class="flex-1 py-1.5 rounded-md bg-navy-panel hover:bg-teal-950/60 text-slate-200 font-bold text-sm border border-navy-border">−</button>
+                <button id="metro-b-inc" type="button" class="flex-1 py-1.5 rounded-md bg-navy-panel hover:bg-teal-950/60 text-slate-200 font-bold text-sm border border-navy-border">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-navy-muted">Quick Presets</span>
+            <div class="flex flex-wrap gap-2">
+              <button data-preset="3:2" type="button" class="metro-preset px-3 py-1.5 rounded-md bg-navy-card hover:bg-emerald-500/20 border border-navy-border hover:border-emerald-400/50 text-xs font-mono text-slate-200 transition">3 : 2</button>
+              <button data-preset="4:3" type="button" class="metro-preset px-3 py-1.5 rounded-md bg-navy-card hover:bg-emerald-500/20 border border-navy-border hover:border-emerald-400/50 text-xs font-mono text-slate-200 transition">4 : 3</button>
+              <button data-preset="5:4" type="button" class="metro-preset px-3 py-1.5 rounded-md bg-navy-card hover:bg-emerald-500/20 border border-navy-border hover:border-emerald-400/50 text-xs font-mono text-slate-200 transition">5 : 4</button>
+              <button data-preset="7:4" type="button" class="metro-preset px-3 py-1.5 rounded-md bg-navy-card hover:bg-emerald-500/20 border border-navy-border hover:border-emerald-400/50 text-xs font-mono text-slate-200 transition">7 : 4</button>
+            </div>
           </div>
         </div>
       </div>
@@ -764,10 +898,6 @@
         }
       }
 
-      /**
-       * Synthesize note using Web Audio API.
-       * Supports: 'guitar' (clean plucked acoustic/electric), 'epiano', 'piano'.
-       */
       function playNoteFreq(freq, startTime, duration = 1.1, velocity = 0.48, tone = state.tone) {
         ensureAudioContext();
 
@@ -904,14 +1034,14 @@
 
       // ---------- Application State ----------
       const state = {
-        appModule: 'quiz', // 'quiz' | 'playback'
+        appModule: 'quiz', // 'quiz' | 'playback' | 'metronome'
         mode: 'intervals',
         intervalDir: 'ascending',
         tone: 'guitar',
         instrumentView: 'fretboard',
         stringCount: 6,
         tuningId: 'std6',
-        lockedRootMidi: null, // null = Random (A3–G#4), or MIDI 57–68
+        lockedRootMidi: null,
         autoAdvance: false,
         currentQuestion: null,
         selectedPlaybackId: null,
@@ -928,6 +1058,11 @@
       const els = {
         moduleQuizBtn: document.getElementById('module-quiz-btn'),
         modulePlaybackBtn: document.getElementById('module-playback-btn'),
+        moduleMetroBtn: document.getElementById('module-metro-btn'),
+        modeTabsNav: document.getElementById('mode-tabs-nav'),
+        studioMain: document.getElementById('studio-main'),
+        instrumentSection: document.getElementById('instrument-section'),
+        metroSection: document.getElementById('metro-section'),
         statsSection: document.getElementById('stats-section'),
         quizPlaybackBar: document.getElementById('quiz-playback-bar'),
         explorerInfoBar: document.getElementById('explorer-info-bar'),
@@ -1087,7 +1222,6 @@
         const tuning = getCurrentTuning();
         const thicknesses = state.stringCount === 7 ? STRING_THICKNESSES_7 : STRING_THICKNESSES_6;
 
-        // Render top-to-bottom: highest pitch string down to lowest pitch string
         const stringsTopToBottom = tuning.midis
           .map((openMidi, i) => ({
             openMidi,
@@ -1132,7 +1266,6 @@
           }
         });
 
-        // Build fret number & inlay indicator row
         for (let fret = 0; fret <= 12; fret++) {
           const slot = document.createElement('div');
           slot.className = `py-1.5 flex items-center justify-center gap-1 ${fret === 0 ? 'text-navy-muted' : ''}`;
@@ -1149,7 +1282,6 @@
           els.instrumentSubtitle.textContent = `${tuning.notes.join(' ')} · Frets 0–12`;
         }
 
-        // Preserve revealed highlights when switching tunings/string count
         if (state.answered && state.currentQuestion) {
           revealQuestionOnInstruments();
         }
@@ -1252,7 +1384,7 @@
         });
       }
 
-      // ---------- Question Generation (Always Advanced Pool) ----------
+      // ---------- Question Generation ----------
       function getOptionsForCurrentMode() {
         if (state.mode === 'intervals') return INTERVALS;
         if (state.mode === 'chords') return CHORDS;
@@ -1269,13 +1401,12 @@
         els.revealBtn.disabled = false;
 
         const options = getOptionsForCurrentMode();
-        let target = options[Math.floor(Math.random() * options.length)];
+        const target = options[Math.floor(Math.random() * options.length)];
 
         let rootMidi = 60;
         let notes = [];
 
         if (state.mode === 'intervals' || state.mode === 'chords' || state.mode === 'scales') {
-          // Use manually locked root (A3=57 to G#4=68), or pick randomly across the full chromatic octave
           rootMidi =
             state.lockedRootMidi !== null
               ? state.lockedRootMidi
@@ -1286,7 +1417,6 @@
             notes = target.intervals.map((step) => rootMidi + step);
           }
         } else {
-          // Note Pitch mode always compares against C4 without leaking the target pitch
           rootMidi = 60;
           notes = [60 + target.pc];
         }
@@ -1513,17 +1643,32 @@
 
       function updateModeUI() {
         const isPlayback = state.appModule === 'playback';
+        const isMetro = state.appModule === 'metronome';
 
-        els.moduleQuizBtn.setAttribute('aria-selected', String(!isPlayback));
+        document.body.classList.remove('theme-playback', 'theme-metronome');
+        if (isPlayback) document.body.classList.add('theme-playback');
+        if (isMetro) document.body.classList.add('theme-metronome');
+
+        els.moduleQuizBtn.setAttribute('aria-selected', String(!isPlayback && !isMetro));
         els.modulePlaybackBtn.setAttribute('aria-selected', String(isPlayback));
-        els.moduleQuizBtn.className = !isPlayback
+        els.moduleMetroBtn.setAttribute('aria-selected', String(isMetro));
+
+        els.moduleQuizBtn.className = !isPlayback && !isMetro
           ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
           : 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
         els.modulePlaybackBtn.className = isPlayback
-          ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-blue-600 text-white shadow-sm'
+          ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-purple-600 text-white shadow-sm'
+          : 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
+        els.moduleMetroBtn.className = isMetro
+          ? 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-semibold transition bg-emerald-600 text-white shadow-sm'
           : 'whitespace-nowrap px-3 py-1.5 rounded-md text-xs uppercase tracking-wider font-medium transition text-navy-muted hover:text-white';
 
-        els.statsSection.classList.toggle('hidden', isPlayback);
+        els.statsSection.classList.toggle('hidden', isPlayback || isMetro);
+        els.modeTabsNav.classList.toggle('hidden', isMetro);
+        els.studioMain.classList.toggle('hidden', isMetro);
+        els.instrumentSection.classList.toggle('hidden', isMetro);
+        els.metroSection.classList.toggle('hidden', !isMetro);
+
         els.quizPlaybackBar.classList.toggle('hidden', isPlayback);
         els.explorerInfoBar.classList.toggle('hidden', !isPlayback);
         els.shortcutsFooter.classList.toggle('hidden', isPlayback);
@@ -1534,16 +1679,27 @@
         els.modeTabs.forEach((tab) => {
           const active = tab.dataset.mode === state.mode;
           tab.className = active
-            ? 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-blue-600 border-blue-400/60 text-white shadow-sm'
+            ? isPlayback
+              ? 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-purple-600 border-purple-400/60 text-white shadow-sm'
+              : 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-blue-600 border-blue-400/60 text-white shadow-sm'
             : 'mode-tab shrink-0 px-4 py-2 rounded-md text-xs uppercase tracking-wider font-semibold transition-all border bg-navy-panel border-navy-border text-navy-muted hover:text-white hover:border-blue-400/40';
         });
 
         els.dirBtns.forEach((btn) => {
           const active = btn.dataset.dir === state.intervalDir;
           btn.className = active
-            ? 'dir-btn px-3 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
+            ? isPlayback
+              ? 'dir-btn px-3 py-1.5 rounded-md text-xs font-semibold transition bg-purple-600 text-white'
+              : 'dir-btn px-3 py-1.5 rounded-md text-xs font-semibold transition bg-blue-600 text-white'
             : 'dir-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-navy-muted hover:text-white';
         });
+
+        els.modeBadge.className = isPlayback
+          ? 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.14em] bg-purple-500/15 text-purple-300 border border-purple-400/30'
+          : 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-[0.14em] bg-blue-500/15 text-blue-300 border border-blue-400/30';
+
+        els.explorerReplayBtn.className =
+          'px-4 py-2 rounded-md bg-purple-600 hover:bg-purple-500 active:scale-[0.99] text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed';
 
         const modeLabels = isPlayback
           ? {
@@ -1564,7 +1720,6 @@
 
         els.intervalDirGroup.classList.toggle('hidden', state.mode !== 'intervals');
         els.pitchModeHint.classList.toggle('hidden', isPlayback || state.mode !== 'pitch');
-        // Hide manual root lock dropdown in Note Pitch mode (always C4 reference)
         const isPitchMode = state.mode === 'pitch';
         els.rootLockGroup.classList.toggle('hidden', isPitchMode);
         els.rootDropdownBtn.disabled = isPitchMode;
@@ -1594,7 +1749,7 @@
           btn.type = 'button';
           btn.dataset.id = opt.id;
           btn.className =
-            'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-blue-950/70 hover:border-blue-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
+            'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-purple-950/60 hover:border-purple-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
           btn.textContent = opt.name;
           btn.addEventListener('click', () => playExplorerItem(opt.id));
           els.answersGrid.appendChild(btn);
@@ -1618,15 +1773,13 @@
           notes = [60 + opt.pc];
         }
 
-        // Update active button styling
         els.answersGrid.querySelectorAll('.explorer-btn').forEach((btn) => {
           const active = btn.dataset.id === id;
           btn.className = active
-            ? 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-blue-600/25 border border-blue-400 text-blue-100 font-bold text-xs sm:text-sm text-center transition-all'
-            : 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-blue-950/70 hover:border-blue-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
+            ? 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-purple-600/25 border border-purple-400 text-purple-100 font-bold text-xs sm:text-sm text-center transition-all'
+            : 'explorer-btn px-3 sm:px-4 py-3 rounded-md bg-navy-card border border-navy-border text-slate-200 font-semibold text-xs sm:text-sm hover:bg-purple-950/60 hover:border-purple-400/70 hover:text-white active:scale-[0.99] transition-all text-center';
         });
 
-        // Highlight on fretboard and piano
         clearScheduledVisuals();
         clearInstrumentHighlights();
         notes.forEach((midi, idx) => {
@@ -1647,7 +1800,6 @@
         els.explorerSelectedNotes.textContent = `Notes: ${notes.map(midiToNoteName).join(' – ')}`;
         els.explorerReplayBtn.disabled = false;
 
-        // Play audio
         if (state.mode === 'intervals') {
           const [n1, n2] = notes;
           if (state.intervalDir === 'ascending') {
@@ -1674,9 +1826,238 @@
         playCurrentQuestion();
       }
 
+      // ---------- Polyrhythmic Metronome Engine ----------
+      const metroEls = {
+        canvas: document.getElementById('metro-canvas'),
+        playBtn: document.getElementById('metro-play-btn'),
+        playLabel: document.getElementById('metro-play-label'),
+        restartBtn: document.getElementById('metro-restart-btn'),
+        bpmSlider: document.getElementById('metro-bpm-slider'),
+        bpmVal: document.getElementById('metro-bpm-val'),
+        aSteps: document.getElementById('metro-a-steps'),
+        bSteps: document.getElementById('metro-b-steps'),
+        aDec: document.getElementById('metro-a-dec'),
+        aInc: document.getElementById('metro-a-inc'),
+        bDec: document.getElementById('metro-b-dec'),
+        bInc: document.getElementById('metro-b-inc'),
+        presets: document.querySelectorAll('.metro-preset'),
+      };
+
+      const metroCtx = metroEls.canvas.getContext('2d');
+      const metro = {
+        isPlaying: false,
+        bpm: 100,
+        phase: 0,
+        lastTime: 0,
+        rafId: null,
+        lastStepA: -1,
+        lastStepB: -1,
+        voiceA: { steps: 4, pattern: [true, true, true, true], color: '#10b981', freq: 880 },
+        voiceB: { steps: 3, pattern: [true, true, true], color: '#5eead4', freq: 587.33 },
+      };
+
+      function playMetroClick(freq, accent = false) {
+        ensureAudioContext();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(accent ? freq * 1.18 : freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, now + 0.045);
+        gain.gain.setValueAtTime(accent ? 0.3 : 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      function getMetroGeometry() {
+        const size = metroEls.canvas.clientWidth || 320;
+        return { size, cx: size / 2, cy: size / 2, outerR: size * 0.36, innerR: size * 0.23 };
+      }
+
+      function resizeMetroCanvas() {
+        const size = metroEls.canvas.clientWidth || 320;
+        const dpr = window.devicePixelRatio || 1;
+        metroEls.canvas.width = size * dpr;
+        metroEls.canvas.height = size * dpr;
+        metroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawPolygonForVoice(cx, cy, r, voice, activeStep, labelOffset) {
+        const pts = [];
+        for (let i = 0; i < voice.steps; i++) {
+          const angle = -Math.PI / 2 + (i / voice.steps) * Math.PI * 2;
+          pts.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r, angle, active: voice.pattern[i], i });
+        }
+
+        // Base ring
+        metroCtx.beginPath();
+        metroCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        metroCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        metroCtx.lineWidth = 1.5;
+        metroCtx.stroke();
+
+        // Connecting geometric polygon of active steps
+        const activePts = pts.filter((p) => p.active);
+        if (activePts.length >= 2) {
+          metroCtx.beginPath();
+          metroCtx.moveTo(activePts[0].x, activePts[0].y);
+          for (let i = 1; i < activePts.length; i++) metroCtx.lineTo(activePts[i].x, activePts[i].y);
+          metroCtx.closePath();
+          metroCtx.strokeStyle = voice.color;
+          metroCtx.lineWidth = 2;
+          metroCtx.globalAlpha = 0.72;
+          metroCtx.stroke();
+          metroCtx.fillStyle = voice.color;
+          metroCtx.globalAlpha = 0.08;
+          metroCtx.fill();
+          metroCtx.globalAlpha = 1;
+        }
+
+        // Step nodes & beat numbers
+        metroCtx.font = '600 10px "JetBrains Mono", monospace';
+        metroCtx.textAlign = 'center';
+        metroCtx.textBaseline = 'middle';
+        pts.forEach((p) => {
+          const isHit = metro.isPlaying && p.i === activeStep && p.active;
+          metroCtx.beginPath();
+          metroCtx.arc(p.x, p.y, isHit ? 11 : p.active ? 7.5 : 5, 0, Math.PI * 2);
+          if (isHit) {
+            metroCtx.fillStyle = '#ffffff';
+            metroCtx.shadowColor = voice.color;
+            metroCtx.shadowBlur = 16;
+          } else if (p.active) {
+            metroCtx.fillStyle = voice.color;
+            metroCtx.shadowBlur = 0;
+          } else {
+            metroCtx.fillStyle = '#0f1f2c';
+            metroCtx.shadowBlur = 0;
+          }
+          metroCtx.fill();
+          metroCtx.shadowBlur = 0;
+          metroCtx.lineWidth = p.active ? 1.5 : 1;
+          metroCtx.strokeStyle = p.active ? voice.color : 'rgba(148,163,184,0.35)';
+          metroCtx.stroke();
+
+          // Beat number label
+          const lx = cx + Math.cos(p.angle) * (r + labelOffset);
+          const ly = cy + Math.sin(p.angle) * (r + labelOffset);
+          metroCtx.fillStyle = isHit ? '#ffffff' : p.active ? voice.color : 'rgba(148, 163, 184, 0.5)';
+          metroCtx.fillText(String(p.i + 1), lx, ly);
+        });
+      }
+
+      function drawMetroCanvas(phase = 0) {
+        const { size, cx, cy, outerR, innerR } = getMetroGeometry();
+        metroCtx.clearRect(0, 0, size, size);
+
+        metroCtx.beginPath();
+        metroCtx.arc(cx, cy, outerR + 14, 0, Math.PI * 2);
+        metroCtx.fillStyle = 'rgba(16, 185, 129, 0.03)';
+        metroCtx.fill();
+
+        const stepA = Math.floor(phase * metro.voiceA.steps) % metro.voiceA.steps;
+        const stepB = Math.floor(phase * metro.voiceB.steps) % metro.voiceB.steps;
+
+        drawPolygonForVoice(cx, cy, outerR, metro.voiceA, stepA, 22);
+        drawPolygonForVoice(cx, cy, innerR, metro.voiceB, stepB, -20);
+
+        const headAngle = -Math.PI / 2 + phase * Math.PI * 2;
+        metroCtx.beginPath();
+        metroCtx.moveTo(cx, cy);
+        metroCtx.lineTo(cx + Math.cos(headAngle) * (outerR + 8), cy + Math.sin(headAngle) * (outerR + 8));
+        metroCtx.strokeStyle = 'rgba(209, 250, 229, 0.65)';
+        metroCtx.lineWidth = 2;
+        metroCtx.stroke();
+
+        metroCtx.beginPath();
+        metroCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+        metroCtx.fillStyle = '#d1fae5';
+        metroCtx.fill();
+      }
+
+      function metroLoop(ts) {
+        if (!metro.isPlaying) return;
+        if (!metro.lastTime) metro.lastTime = ts;
+        const dt = (ts - metro.lastTime) / 1000;
+        metro.lastTime = ts;
+
+        const cycleDuration = (60 / metro.bpm) * 2;
+        metro.phase = (metro.phase + dt / cycleDuration) % 1;
+
+        const stepA = Math.floor(metro.phase * metro.voiceA.steps) % metro.voiceA.steps;
+        const stepB = Math.floor(metro.phase * metro.voiceB.steps) % metro.voiceB.steps;
+
+        if (stepA !== metro.lastStepA) {
+          metro.lastStepA = stepA;
+          if (metro.voiceA.pattern[stepA]) playMetroClick(metro.voiceA.freq, stepA === 0);
+        }
+        if (stepB !== metro.lastStepB) {
+          metro.lastStepB = stepB;
+          if (metro.voiceB.pattern[stepB]) playMetroClick(metro.voiceB.freq, stepB === 0);
+        }
+
+        drawMetroCanvas(metro.phase);
+        metro.rafId = requestAnimationFrame(metroLoop);
+      }
+
+      function startMetro() {
+        ensureAudioContext();
+        metro.isPlaying = true;
+        metro.lastTime = 0;
+        metro.lastStepA = -1;
+        metro.lastStepB = -1;
+        metroEls.playLabel.textContent = 'Stop';
+        metro.rafId = requestAnimationFrame(metroLoop);
+      }
+
+      function stopMetro() {
+        metro.isPlaying = false;
+        if (metro.rafId) cancelAnimationFrame(metro.rafId);
+        metro.rafId = null;
+        metroEls.playLabel.textContent = 'Play';
+        drawMetroCanvas(metro.phase);
+      }
+
+      function setVoiceSteps(voice, count, labelEl) {
+        const clamped = Math.max(2, Math.min(16, count));
+        voice.steps = clamped;
+        voice.pattern = Array.from({ length: clamped }, () => true);
+        labelEl.textContent = String(clamped);
+        drawMetroCanvas(metro.phase);
+      }
+
+      function handleMetroCanvasTap(e) {
+        const rect = metroEls.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const { cx, cy, outerR, innerR } = getMetroGeometry();
+
+        const checkVoice = (voice, r) => {
+          for (let i = 0; i < voice.steps; i++) {
+            const angle = -Math.PI / 2 + (i / voice.steps) * Math.PI * 2;
+            const px = cx + Math.cos(angle) * r;
+            const py = cy + Math.sin(angle) * r;
+            if (Math.hypot(x - px, y - py) < 18) {
+              voice.pattern[i] = !voice.pattern[i];
+              drawMetroCanvas(metro.phase);
+              return true;
+            }
+          }
+          return false;
+        };
+
+        if (!checkVoice(metro.voiceA, outerR)) {
+          checkVoice(metro.voiceB, innerR);
+        }
+      }
+
       // ---------- Event Listeners ----------
       els.moduleQuizBtn.addEventListener('click', () => {
         if (state.appModule === 'quiz') return;
+        stopMetro();
         state.appModule = 'quiz';
         updateModeUI();
         generateQuestion();
@@ -1684,9 +2065,49 @@
 
       els.modulePlaybackBtn.addEventListener('click', () => {
         if (state.appModule === 'playback') return;
+        stopMetro();
         state.appModule = 'playback';
         updateModeUI();
         renderExplorerMode();
+      });
+
+      els.moduleMetroBtn.addEventListener('click', () => {
+        if (state.appModule === 'metronome') return;
+        clearScheduledVisuals();
+        state.appModule = 'metronome';
+        updateModeUI();
+        resizeMetroCanvas();
+        drawMetroCanvas(metro.phase);
+      });
+
+      metroEls.playBtn.addEventListener('click', () => (metro.isPlaying ? stopMetro() : startMetro()));
+      metroEls.restartBtn.addEventListener('click', () => {
+        metro.phase = 0;
+        metro.lastStepA = -1;
+        metro.lastStepB = -1;
+        drawMetroCanvas(0);
+      });
+      metroEls.bpmSlider.addEventListener('input', (e) => {
+        metro.bpm = Number(e.target.value);
+        metroEls.bpmVal.textContent = String(metro.bpm);
+      });
+      metroEls.aDec.addEventListener('click', () => setVoiceSteps(metro.voiceA, metro.voiceA.steps - 1, metroEls.aSteps));
+      metroEls.aInc.addEventListener('click', () => setVoiceSteps(metro.voiceA, metro.voiceA.steps + 1, metroEls.aSteps));
+      metroEls.bDec.addEventListener('click', () => setVoiceSteps(metro.voiceB, metro.voiceB.steps - 1, metroEls.bSteps));
+      metroEls.bInc.addEventListener('click', () => setVoiceSteps(metro.voiceB, metro.voiceB.steps + 1, metroEls.bSteps));
+      metroEls.presets.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [a, b] = btn.dataset.preset.split(':').map(Number);
+          setVoiceSteps(metro.voiceA, a, metroEls.aSteps);
+          setVoiceSteps(metro.voiceB, b, metroEls.bSteps);
+        });
+      });
+      metroEls.canvas.addEventListener('click', handleMetroCanvasTap);
+      window.addEventListener('resize', () => {
+        if (state.appModule === 'metronome') {
+          resizeMetroCanvas();
+          drawMetroCanvas(metro.phase);
+        }
       });
 
       els.explorerReplayBtn.addEventListener('click', () => {
@@ -1805,7 +2226,9 @@
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
         if (e.code === 'Space') {
           e.preventDefault();
-          if (state.appModule === 'playback') {
+          if (state.appModule === 'metronome') {
+            metro.isPlaying ? stopMetro() : startMetro();
+          } else if (state.appModule === 'playback') {
             if (state.selectedPlaybackId) playExplorerItem(state.selectedPlaybackId);
           } else {
             playCurrentQuestion();
